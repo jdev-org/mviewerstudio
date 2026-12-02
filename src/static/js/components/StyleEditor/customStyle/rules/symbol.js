@@ -10,6 +10,16 @@ export default class SymbolPanel extends FieldsPanel {
   constructor(values = {}, type = "simple") {
     let fields = SYMBOL_FIELDS;
     let shapes = SYMBOL_SHAPES;
+    if (type === "simple") {
+      fields = fields
+        .filter((field) => field.name !== "minSize")
+        .map((field) => {
+          if (field.name === "maxSize") {
+            return { ...field, label: "style_editor.field.symbolSize" };
+          }
+          return field;
+        });
+    }
     if (type === "cluster") {
       fields = fields
         .filter((field) => field.name !== "externalGraphic")
@@ -62,11 +72,12 @@ export default class SymbolPanel extends FieldsPanel {
     return element;
   }
 
-  /** Convertit les rayons affichés des clusters en diamètres pour le style.
+  /** Synchronise la taille uniforme et convertit les rayons des clusters en diamètres.
    * @returns {Object} Paramètres du symbole avec tailles en pixels.
    */
   getValue() {
     const values = super.getValue();
+    if (this.type === "simple") values.minSize = values.maxSize;
     if (this.type === "cluster") {
       values.minSize *= 2;
       values.maxSize *= 2;

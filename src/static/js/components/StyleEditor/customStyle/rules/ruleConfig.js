@@ -64,7 +64,7 @@ export default class RuleConfig {
 
         max.setCustomValidity("");
 
-        if (max.valueAsNumber < min.valueAsNumber) {
+        if (min && max.valueAsNumber < min.valueAsNumber) {
           max.setCustomValidity(mviewer.tr("style_editor.error.size_range"));
 
           max.reportValidity();
