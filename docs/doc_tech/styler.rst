@@ -23,6 +23,8 @@ Emplacement : ``app_conf.grist.grist_referentials``. Noms de colonnes sensibles 
      - Service WFS et couche avec espace de noms.
    * - ``join_field``
      - Champ WFS comparé au champ Grist sélectionné.
+   * - ``join_geom_format``
+     - Format des colonnes géométriques de jointure : ``geojson`` (défaut) ou ``wkt``. Aucun choix de format dans l’interface.
    * - ``srs``
      - Projection demandée au WFS et transmise au CSV.
    * - ``geometry_field_name``
@@ -43,13 +45,28 @@ Exemple : polygones avec support de centroïdes.
      "layer_url": "https://sig.example.org/geoserver/GCS",
      "layer_name": "GCS:CONTOURS_COMMUNE_IDF",
      "join_field": "CODE_INSEE",
+     "join_geom_format": "geojson",
      "srs": "EPSG:2154",
      "geometry_field_name": "GEOMETRY",
      "centroide_layer_name": "GCS:CENTROIDES_COMMUNE_IDF",
      "centroid_field_name": "geometry_centroid"
    }
 
-Exemple : points avec sortie X/Y.
+Exemple : géométrie écrite en WKT dans Grist.
+
+.. code-block:: json
+
+   {
+     "label": "Départements",
+     "layer_url": "https://sig.example.org/geoserver/GCS",
+     "layer_name": "GCS:CONTOURS_DEPARTEMENT_IDF",
+     "join_field": "CODE_INSEE",
+     "join_geom_format": "wkt",
+     "srs": "EPSG:2154",
+     "geometry_field_name": "GEOMETRY"
+   }
+
+Exemple : points avec sortie X/Y. ``join_geom_format`` ne modifie pas les coordonnées numériques écrites.
 
 .. code-block:: json
 
@@ -66,11 +83,13 @@ Exemple : points avec sortie X/Y.
 Règles de configuration
 ~~~~~~~~~~~~~~~~~~~~~~~
 
-* Sortie GeoJSON ponctuelle : retirer X/Y et renseigner ``geometry_field_name``.
+* Sortie géométrique GeoJSON ou WKT : retirer X/Y et renseigner ``geometry_field_name``.
+* Le serveur lit ``join_geom_format`` dans le référentiel configuré ; un ancien paramètre ``output_format`` envoyé par le client est ignoré.
+* Sans ``join_geom_format``, le format reste ``geojson``. Une valeur autre que ``geojson`` ou ``wkt`` provoque une erreur avant lecture ou écriture dans Grist.
 * Aucun nom de colonne par défaut ; configuration incomplète ou noms X/Y identiques : erreur avant lecture Grist.
 * La clé GeoJSON ``geometry`` ne désigne pas une colonne Grist. Le champ WFS est décrit par ``DescribeFeatureType`` ;
   ``geometry_field_name`` définit le nom de sortie dans Grist.
-* Les centroïdes partagent ``layer_url``, ``join_field`` et ``srs`` avec le support principal.
+* Les centroïdes partagent ``layer_url``, ``join_field``, ``join_geom_format`` et ``srs`` avec le support principal.
 * Sans ``centroide_layer_name``, aucun centroïde proposé ou calculé automatiquement.
 
 Colonnes et XML
@@ -88,7 +107,7 @@ Les identifiants réels attribués par Grist priment sur les noms demandés ; un
    * - Réponse de jointure
      - Attribut XML
    * - ``geometry_field``
-     - ``geojsonField`` et ``joinGeometryField`` pour GeoJSON.
+     - ``geojsonField`` et ``joinGeometryField`` pour GeoJSON ou WKT.
    * - ``centroid_field``
      - ``joinCentroidField`` après écriture du support.
    * - ``x_field``, ``y_field``
@@ -106,7 +125,9 @@ Extraits de localisation, à compléter avec l’identifiant, le nom et l’URL 
           joinReferential="GCS:STRUCTURES"
           joinMatchingField="code_structure" srs="EPSG:2154" />
 
-WKT : proposé pour l’écriture dans Grist ; les exemples XML et aperçus ci-dessus concernent GeoJSON ou X/Y.
+Le nom XML ``geojsonField`` est conservé pour les deux formats : la prévisualisation
+et mviewer détectent automatiquement GeoJSON ou WKT dans la colonne indiquée.
+La projection appliquée est celle du référentiel (``srs``).
 
 Prévisualisation
 ----------------
