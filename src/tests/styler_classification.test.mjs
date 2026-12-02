@@ -5,6 +5,7 @@ import test from "node:test";
 import { loadFieldValues } from "../static/js/utils/styler/data/loadFieldValues.js";
 import { classify } from "../static/js/utils/styler/classification/classify.js";
 import { createClassificationRules } from "../static/js/utils/styler/classification/createRules.js";
+import { calculateCircleSizes } from "../static/js/utils/styler/circleSizes.js";
 import StyleEditor from "../static/js/components/StyleEditor/StyleEditor.js";
 
 function setGlobal(t, name, value) {
@@ -43,18 +44,45 @@ for (const method of ["jenk", "equalInterval", "quantiles"]) {
   });
 }
 
-test("Rule construction preserves proportional areas and leaves source records untouched", () => {
+test("Rule construction spans the diameter range and leaves source records untouched", () => {
   const before = structuredClone(records);
   const rules = createClassificationRules(records, parameters);
   assert.equal(rules[1].symbol.maxSize, 20);
-  assert.ok(
-    Math.abs((rules[0].symbol.maxSize / rules[1].symbol.maxSize) ** 2 - 1 / 3) < 1e-12
-  );
+  assert.equal(rules[0].symbol.maxSize, 6);
   assert.equal(rules[0].fill.color, parameters.color);
   assert.deepEqual(records, before);
   const sizes = createClassificationRules(records, { ...parameters, ruleMode: "size" });
   assert.equal(sizes[0].fill, undefined);
   assert.equal(sizes[0].stroke, undefined);
+});
+
+for (const method of ["jenk", "equalInterval", "quantiles"]) {
+  test(`Small amplitude ${method} classes span the full diameter range`, () => {
+    const data = [100, 101, 102, 103, 104].map((amount) => ({ amount }));
+    const rules = createClassificationRules(data, { ...parameters, method, classes: 3 });
+    const sizes = rules.map((rule) => rule.symbol.maxSize);
+    assert.equal(sizes[0], 6);
+    assert.equal(sizes.at(-1), 20);
+    assert.ok(sizes[1] > sizes[0] && sizes[1] < sizes[2]);
+  });
+}
+
+test("Circle scaling is invariant to translation and interpolates areas", () => {
+  const rules = [0, 5, 10].map((value) => ({ min: value, max: value }));
+  const sizes = calculateCircleSizes(rules, 24);
+  assert.deepEqual(sizes, [6, Math.sqrt(306), 24]);
+  const shifted = rules.map(({ min, max }) => ({ min: min + 100, max: max + 100 }));
+  assert.deepEqual(calculateCircleSizes(shifted, 24), sizes);
+});
+
+test("Circle scaling handles empty, constant and small maximum sizes", () => {
+  assert.deepEqual(calculateCircleSizes([], 24), []);
+  assert.deepEqual(calculateCircleSizes([{ min: 0, max: 0 }], 24), [24]);
+  const rules = [
+    { min: 100, max: 101 },
+    { min: 101, max: 102 },
+  ];
+  assert.deepEqual(calculateCircleSizes(rules, 4), [4, 4]);
 });
 
 test("Categories retain identifiers and apply colors to the correct geometry", () => {
