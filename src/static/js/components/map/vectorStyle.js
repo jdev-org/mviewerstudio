@@ -121,11 +121,14 @@ function symbolStyle(symbol, feature) {
       opacity: value.opacity,
       rotation: ((value.rotate || 0) * Math.PI) / 180,
     });
-    if (value.size) {
-      icon.listenImageChange(() => {
+    if (value.size !== undefined) {
+      const updateScale = () => {
         const size = icon.getSize();
         if (size) icon.setScale(value.size / Math.max(...size));
-      });
+      };
+      icon.listenImageChange(updateScale);
+      // Une image déjà en cache ne déclenche pas de nouvel événement de chargement.
+      updateScale();
     }
     return new ol.style.Style({ image: icon });
   }
