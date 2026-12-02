@@ -209,7 +209,6 @@ async function prepareGristColumns(layer, data, support, source) {
         table_id: table.tableId,
         matching_field: layer.joinMatchingField || support.referential.join_field,
         referential_label: support.referential.label,
-        output_format: "geojson",
         geometry_support: support.geometry,
         geometry_field: polygonField,
         centroid_field: centroidField,
