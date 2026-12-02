@@ -1,7 +1,7 @@
 import { REFERENTIAL_GEOMETRY_FIELDS } from "../../../utils/styler/constants.js";
 
 /**
- * Extrait un échantillon GeoJSON des données WFS ou des lignes CSV/Grist.
+ * Extrait un échantillon GeoJSON des données WFS ou des lignes CSV/Grist (GeoJSON, WKT ou XY).
  * @param {Object} layer Données et paramètres de localisation de la couche.
  * @param {number} limit Nombre maximal de géométries.
  * @returns {Object[]} Entités GeoJSON avec les attributs du tableau, sans la colonne GeoJSON.
@@ -22,9 +22,14 @@ export function getPreviewFeatures(layer, limit) {
       let value = row[layer.geojsonField];
       if (!value) continue;
       if (typeof value === "string") {
-        // Le téléchargement CSV Grist sérialise la géométrie dans une cellule texte.
         try {
-          value = JSON.parse(value);
+          if (value.trim().startsWith("{")) {
+            value = JSON.parse(value);
+          } else {
+            // keep native coordonates - projection will be managed by map
+            const geometry = new ol.format.WKT().readGeometry(value.trim());
+            value = new ol.format.GeoJSON().writeGeometryObject(geometry);
+          }
         } catch {
           continue;
         }
