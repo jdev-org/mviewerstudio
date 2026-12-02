@@ -1,4 +1,5 @@
 import { createLabelRule } from "./labels.js";
+import { createSldParser } from "./sldParser.js";
 import { addPointStackerTransformation, createClusterRuleFilter } from "./cluster.js";
 import {
   DEFAULT_FILL,
@@ -286,7 +287,7 @@ export const createGeoStylerStyle = (configuration, name = "") => {
 export const geoStylerToSld = async (style, options = {}) => {
   const { layerName, ...parserOptions } = options;
   const sldVersion = parserOptions.sldVersion || DEFAULT_SLD_VERSION;
-  const parser = new globalThis.GeoStylerSLDParser.SldStyleParser({
+  const parser = createSldParser({
     ...parserOptions,
     sldVersion,
   });

@@ -85,6 +85,15 @@ export const DEFAULT_SYMBOL = {
   externalGraphic: "",
 };
 
+export const EXTERNAL_GRAPHIC_FORMATS = {
+  png: "image/png",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  gif: "image/gif",
+  svg: "image/svg+xml",
+  webp: "image/webp",
+};
+
 // Stored sizes are diameters: default cluster radii range from 10 to 40 pixels.
 export const DEFAULT_CLUSTER_SYMBOL = { ...DEFAULT_SYMBOL, minSize: 20, maxSize: 80 };
 
