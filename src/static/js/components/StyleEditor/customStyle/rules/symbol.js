@@ -32,10 +32,34 @@ export default class SymbolPanel extends FieldsPanel {
     }
     super(
       "style_editor.section.symbol",
-      [...fields, { name: "shape", label: "style_editor.field.shape", options: shapes }],
+      [
+        ...fields.filter((field) => field.name !== "externalGraphic"),
+        { name: "shape", label: "style_editor.field.shape", options: shapes },
+        ...fields.filter((field) => field.name === "externalGraphic"),
+      ],
       { ...DEFAULT_SYMBOL, ...values }
     );
     this.type = type;
+  }
+
+  /** Affiche le champ d'URL uniquement pour un symbole externe.
+   * @returns {HTMLElement} Carte contenant les paramètres du symbole.
+   */
+  render() {
+    const element = super.render();
+    const externalGraphic = element.querySelector('[name="externalGraphic"]');
+    if (!externalGraphic) return element;
+
+    const shape = element.querySelector('[name="shape"]');
+    const updateVisibility = () => {
+      const visible = shape.value === "external";
+      externalGraphic.closest("label").classList.toggle("d-none", !visible);
+      // Une URL masquée ne doit pas bloquer la validation du formulaire.
+      externalGraphic.disabled = !visible;
+    };
+    shape.addEventListener("change", updateVisibility);
+    updateVisibility();
+    return element;
   }
 
   /** Convertit les rayons affichés des clusters en diamètres pour le style.
