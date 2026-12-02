@@ -44,7 +44,7 @@ export default class GristStyleSource {
     sourceId += 1;
     this.apiKey = new GristApiKey(
       settings.api_url || settings.instance_url || "/grist",
-      "https://grist.numerique.gouv.fr/account/developer",
+      settings.instance_url,
       {
         idPrefix: `style-grist-api-key-${sourceId}`,
         onValidApiKey: (key) => this.load(key),
