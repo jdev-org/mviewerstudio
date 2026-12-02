@@ -73,6 +73,27 @@ export default class Accordion {
     this.content.replaceChildren(content);
   }
 
+  /** Place a separate control beside the title, above the full-width collapse button.
+   * @param {HTMLElement} control Header control, such as a tooltip trigger.
+   * @returns {void}
+   */
+  setHeaderControl(control) {
+    const heading = this.element.querySelector(".accordion-header");
+    heading.classList.add("mv-accordion-header-control");
+    if (!this.headerTitle) {
+      this.headerTitle = document.createElement("span");
+      this.headerTitle.className = "mv-accordion-title";
+      this.headerTitle.textContent = this.button.textContent;
+      this.headerTitle.setAttribute("aria-hidden", "true");
+      this.button.setAttribute("aria-label", this.button.textContent);
+      this.button.replaceChildren();
+      heading.appendChild(this.headerTitle);
+    }
+    if (this.headerControl) this.headerControl.remove();
+    this.headerControl = control;
+    heading.appendChild(control);
+  }
+
   /** @returns {HTMLElement} Existing panel element, preserving its current state. */
   render() {
     return this.element;

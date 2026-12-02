@@ -37,6 +37,17 @@ export default class RuleConfig {
 
     this.element.querySelector(".style-rule-dialog__body").appendChild(panel.render());
 
+    // Les infobulles doivent appartenir au dialog pour apparaître dans sa couche modale.
+    if (window.bootstrap && window.bootstrap.Tooltip) {
+      this.element.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((trigger) => {
+        const tooltip = window.bootstrap.Tooltip.getInstance(trigger);
+        if (tooltip) tooltip.dispose();
+        window.bootstrap.Tooltip.getOrCreateInstance(trigger, {
+          container: this.element,
+        });
+      });
+    }
+
     this.element
       .querySelectorAll("[data-close]")
       .forEach((button) => button.addEventListener("click", () => this.element.close()));

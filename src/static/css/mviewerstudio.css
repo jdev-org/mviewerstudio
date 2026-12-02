@@ -265,6 +265,32 @@
 			box-shadow: var(--bs-accordion-btn-focus-box-shadow);
 		}
 		
+		.mv-accordion .mv-accordion-header-control {
+			display: grid;
+			grid-template-columns: minmax(0, max-content) auto minmax(3rem, 1fr);
+			align-items: center;
+		}
+
+		.mv-accordion-header-control > .accordion-button {
+			grid-area: 1 / 1 / 2 / -1;
+		}
+
+		.mv-accordion-header-control > .mv-accordion-title {
+			grid-area: 1 / 1;
+			padding-inline-start: var(--bs-accordion-btn-padding-x);
+			font-size: 1rem;
+			font-weight: 600;
+			color: var(--primary);
+			pointer-events: none;
+			z-index: 4;
+		}
+
+		.mv-accordion-header-control > .tooltip-icon {
+			grid-area: 1 / 2;
+			z-index: 4;
+			margin-left: 5px;
+		}
+
 		.accordion-header {
 			margin-bottom: 0;
 		}
