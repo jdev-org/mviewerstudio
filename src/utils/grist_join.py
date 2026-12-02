@@ -477,10 +477,6 @@ def validate_join_payload(payload):
     table_id = payload.get("table_id", "")
     matching_field = payload.get("matching_field", "")
     referential_label = payload.get("referential_label", "")
-    output_format = payload.get("output_format", "geojson")
-    if not isinstance(output_format, str):
-        raise ValueError("Format de sortie invalide.")
-    output_format = output_format.lower()
 
     if not doc_id:
         raise ValueError("Document Grist manquant.")
@@ -494,10 +490,13 @@ def validate_join_payload(payload):
     if not referential_label:
         raise ValueError("Aucun référentiel fourni.")
 
-    if output_format not in SUPPORTED_OUTPUT_FORMATS:
-        raise ValueError("Format de sortie invalide.")
-
     referential = get_configured_referential(referential_label)
+    output_format = referential.get("join_geom_format", "geojson")
+    if not isinstance(output_format, str):
+        raise ValueError("join_geom_format doit être geojson ou wkt.")
+    output_format = output_format.lower()
+    if output_format not in SUPPORTED_OUTPUT_FORMATS:
+        raise ValueError("join_geom_format doit être geojson ou wkt.")
     if not referential.get("join_field"):
         raise ValueError("Champ de jointure du référentiel manquant.")
 
@@ -632,8 +631,8 @@ def join_rows_with_referential(payload, authorization_header):
         if not isinstance(geometry_field, str) or not geometry_field:
             raise ValueError("Configurer le nom de la colonne géométrique du référentiel.")
     if requested_support == "Point":
-        if output_format != "geojson" or not referential.get("centroide_layer_name"):
-            raise ValueError("Aucun support centroïde GeoJSON disponible.")
+        if not referential.get("centroide_layer_name"):
+            raise ValueError("Aucun support centroïde disponible.")
         referential = {**referential, "layer_name": referential["centroide_layer_name"]}
     records = get_grist_records(api_url, doc_id, table_id, api_key)
     rows = get_rows_from_records(records)

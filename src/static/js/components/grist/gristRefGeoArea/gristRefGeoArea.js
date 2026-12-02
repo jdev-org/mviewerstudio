@@ -17,7 +17,6 @@ const GristRefGeoArea = function (options = {}) {
   const idPrefix = options.idPrefix || "grist-refgeo";
 
   this.referentialSelectId = `${idPrefix}-referential`;
-  this.outputFormatSelectId = `${idPrefix}-output-format`;
   this.element = document.createElement("div");
   this.element.className = "grist-refgeo-area";
 
@@ -89,15 +88,6 @@ GristRefGeoArea.prototype.render = function () {
           </label>
           <select id="${this.referentialSelectId}" class="form-control grist-refgeo-select"></select>
         </div>
-        <div class="form-group grist-refgeo-field">
-          <label class="grist-refgeo-label" for="${this.outputFormatSelectId}">
-            ${mviewer.tr("grist.refgeo.output_format")}
-          </label>
-          <select id="${this.outputFormatSelectId}" class="form-control grist-refgeo-select">
-            <option value="geojson">GeoJSON</option>
-            <option value="wkt">WKT</option>
-          </select>
-        </div>
       </div>
     </div>
   `;
@@ -134,20 +124,6 @@ GristRefGeoArea.prototype.getReferential = function () {
   const select = this.element.querySelector(`#${this.referentialSelectId}`);
   if (!select) {
     return "";
-  }
-
-  return select.value;
-};
-
-/**
- * Return the selected geometry output format.
- *
- * @returns {string} Selected output format.
- */
-GristRefGeoArea.prototype.getOutputFormat = function () {
-  const select = this.element.querySelector(`#${this.outputFormatSelectId}`);
-  if (!select) {
-    return "geojson";
   }
 
   return select.value;

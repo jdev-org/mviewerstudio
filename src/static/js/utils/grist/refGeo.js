@@ -2,7 +2,6 @@ import { fetchWithApiError, readGristResponse } from "./apiError.js";
 import {
   GRIST_REF_GEO_MATCHING_FIELD_ID,
   GRIST_REF_GEO_REFERENTIAL_ID,
-  GRIST_REF_GEO_OUTPUT_FORMAT_ID,
   GRIST_LOCATION_SWITCH_IDS,
   GRIST_RESULT_CONTAINER_ID,
 } from "./const.js";
@@ -56,15 +55,6 @@ const getSelectedMatchingField = (controls = {}) => {
  */
 const getSelectedReferentialLabel = (controls = {}) => {
   return getSelectValue(controls.referentialId || GRIST_REF_GEO_REFERENTIAL_ID);
-};
-
-/**
- * Return the selected geometry output format.
- *
- * @returns {string} Selected output format.
- */
-const getSelectedOutputFormat = (controls = {}) => {
-  return getSelectValue(controls.outputFormatId || GRIST_REF_GEO_OUTPUT_FORMAT_ID);
 };
 
 /**
@@ -334,7 +324,6 @@ const renderGristRefGeoError = (error, importGristArea, setWizardStep, options =
 const joinSourceDataWithReferential = async (targetTable, apiKey, controls = {}) => {
   const matchingField = getSelectedMatchingField(controls);
   const referentialLabel = getSelectedReferentialLabel(controls);
-  const outputFormat = getSelectedOutputFormat(controls);
 
   if (!matchingField) {
     throw new Error(mviewer.tr("grist.refgeo.matching_field_required"));
@@ -342,10 +331,6 @@ const joinSourceDataWithReferential = async (targetTable, apiKey, controls = {})
 
   if (!referentialLabel) {
     throw new Error(mviewer.tr("grist.refgeo.referential_required"));
-  }
-
-  if (!outputFormat) {
-    throw new Error(mviewer.tr("grist.refgeo.output_required"));
   }
 
   if (!targetTable || !targetTable.docId || !targetTable.tableId) {
@@ -367,7 +352,6 @@ const joinSourceDataWithReferential = async (targetTable, apiKey, controls = {})
       table_id: targetTable.tableId,
       matching_field: matchingField,
       referential_label: referentialLabel,
-      output_format: outputFormat,
     }),
   });
 
@@ -384,7 +368,6 @@ const joinSourceDataWithReferential = async (targetTable, apiKey, controls = {})
  * @param {string} [options.resultContainerId] Target result container identifier.
  * @param {string} [options.matchingFieldId] Matching field selector identifier.
  * @param {string} [options.referentialId] Referential selector identifier.
- * @param {string} [options.outputFormatId] Output format selector identifier.
  * @param {boolean} [options.updateLayerSelection=true] Whether to update layer creation state.
  * @returns {Promise<void>}
  */
@@ -395,7 +378,6 @@ const runGristRefGeoJoin = async ({
   resultContainerId,
   matchingFieldId,
   referentialId,
-  outputFormatId,
   updateLayerSelection,
 } = {}) => {
   if (triggerButton) {
@@ -408,7 +390,6 @@ const runGristRefGeoJoin = async ({
     matchingFieldId,
     referentialId,
     referentialLabel: getSelectedReferentialLabel({ referentialId }),
-    outputFormatId,
     updateLayerSelection,
   };
   renderGristRefGeoSpinner(resultContainerId);
@@ -444,7 +425,6 @@ const runGristRefGeoJoin = async ({
 export {
   getGristReferentials,
   getSelectedMatchingField,
-  getSelectedOutputFormat,
   getSelectedReferentialConfig,
   getSelectedReferentialLabel,
   getGristRefGeoStatus,

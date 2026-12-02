@@ -195,7 +195,6 @@ export const openGristLayerGeolocation = ({
             resultContainerId,
             matchingFieldId: "layer-grist-geolocation-ref-matching-field",
             referentialId: "layer-grist-geolocation-ref-referential",
-            outputFormatId: "layer-grist-geolocation-ref-output-format",
             updateLayerSelection: false,
           })
           .then(() => {

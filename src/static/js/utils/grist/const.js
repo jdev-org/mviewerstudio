@@ -13,7 +13,6 @@ const GRIST_WIZARD_CONTAINER_ID = "newlayer-grist-wizard";
 const NEW_LAYER_BY_GRIST_ID = "newlayer-grist-workflow";
 const GRIST_REF_GEO_MATCHING_FIELD_ID = "newlayer-grist-refgeo-matching-field";
 const GRIST_REF_GEO_REFERENTIAL_ID = "newlayer-grist-refgeo-referential";
-const GRIST_REF_GEO_OUTPUT_FORMAT_ID = "newlayer-grist-refgeo-output-format";
 const GRIST_COORDINATE_X_FIELD_ID = "newlayer-grist-coordinate-x";
 const GRIST_COORDINATE_Y_FIELD_ID = "newlayer-grist-coordinate-y";
 const GRIST_TEXT_FILE_EXTENSIONS = ["csv", "txt"];
@@ -78,7 +77,6 @@ export {
   GRIST_MODAL_ID,
   GRIST_REF_GEO_MATCHING_FIELD_ID,
   GRIST_REF_GEO_REFERENTIAL_ID,
-  GRIST_REF_GEO_OUTPUT_FORMAT_ID,
   GRIST_RESULT_CONTAINER_ID,
   GRIST_TAB_TARGET,
   GRIST_WIZARD_BACK_BUTTON_ID,
