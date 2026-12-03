@@ -182,7 +182,7 @@ export const LABEL_SCALE_PRESETS = [
 export const DEFAULT_LABELS = {
   enabled: false,
   showClusterCount: true,
-  onlyClusterCount: false,
+  onlyClusterCount: true,
   field: "",
   font: "Calibri",
   size: 10,
