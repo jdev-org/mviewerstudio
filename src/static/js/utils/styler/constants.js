@@ -69,7 +69,7 @@ export const POINT_STACKER = {
 
 export const DEFAULT_CLUSTER_RULE = { clusterCondition: "all", min: 1, max: 10 };
 
-export const DEFAULT_CLUSTER_FILL = { ...DEFAULT_FILL, color: "#ffa500" };
+export const DEFAULT_CLUSTER_FILL = { ...DEFAULT_FILL, color: "#9e5698" };
 
 export const DEFAULT_STROKE = {
   color: "#ffffff",
