@@ -60,7 +60,23 @@ class GristProxyTests(unittest.TestCase):
     def test_network_errors(self):
         for error, status in ((requests.Timeout(), 504), (requests.ConnectionError(), 502)):
             with self.subTest(status=status), patch("src.proxy_grist.requests.request", side_effect=error):
-                self.assertEqual(self.client.get("/studio/grist/api/orgs").status_code, status)
+                response = self.client.get("/studio/grist/api/orgs")
+                self.assertEqual(response.status_code, status)
+                if status == 504:
+                    self.assertEqual(response.json, {"error": "Grist API request timed out."})
+
+    def test_record_upload_timeout_is_not_retried(self):
+        self.app.config["GRIST_PROXY_TIMEOUT"] = 120
+        with patch("src.proxy_grist.requests.request", side_effect=requests.ReadTimeout()) as send:
+            response = self.client.post(
+                "/studio/grist/api/docs/doc/tables/Table/records",
+                json={"records": [{"fields": {"name": "Test"}}]},
+                headers={"Authorization": "Bearer test-token"},
+            )
+            self.assertEqual(response.status_code, 504)
+            self.assertEqual(response.json, {"error": "Grist API request timed out."})
+            send.assert_called_once()
+            self.assertEqual(send.call_args.kwargs["timeout"], 120)
 
     def test_redirect_is_not_exposed(self):
         with patch("src.proxy_grist.requests.request") as send:

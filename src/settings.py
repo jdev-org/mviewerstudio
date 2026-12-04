@@ -18,7 +18,8 @@ class Config:
     HTTPS_PROXY = os.getenv("https_proxy", os.getenv("HTTPS_PROXY"))
     NO_PROXY = os.getenv("no_proxy", os.getenv("NO_PROXY"))
     GRIST_API_URL = os.getenv("GRIST_API_URL", "https://grist.numerique.gouv.fr")
-    GRIST_PROXY_TIMEOUT = float(os.getenv("GRIST_PROXY_TIMEOUT", "20"))
+    # Large record batches may take longer to process as the document grows.
+    GRIST_PROXY_TIMEOUT = float(os.getenv("GRIST_PROXY_TIMEOUT", "120"))
     GRIST_CORS_ORIGINS = [
         origin.strip()
         for origin in os.getenv("GRIST_CORS_ORIGINS", "").split(",")

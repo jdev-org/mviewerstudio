@@ -37,4 +37,4 @@ ENV EXPORT_CONF_FOLDER=/home/mvuser/apps/store \
     DEFAULT_ORG=public \
     MVIEWERSTUDIO_URL_PATH_PREFIX=mviewerstudio
 
-CMD ["gunicorn", "-w 1", "-b 0.0.0.0:8000", "src.app:app"]
+CMD ["gunicorn", "-w 1", "-b 0.0.0.0:8000", "--timeout", "180", "src.app:app"]
