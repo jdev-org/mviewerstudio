@@ -59,7 +59,7 @@ Configuration backend et accès CORS
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 - ``GRIST_API_URL`` : instance distante appelée par Python (défaut : ``https://grist.numerique.gouv.fr``), sans suffixe ``/api``.
-- ``GRIST_PROXY_TIMEOUT`` : délai d'attente réseau en secondes (défaut : ``20``).
+- ``GRIST_PROXY_TIMEOUT`` : délai d'attente réseau en secondes (défaut : ``120``).
 - ``GRIST_CORS_ORIGINS`` : origines mviewer autorisées à lire le proxy, séparées par des virgules. Aucune origine externe n'est autorisée par défaut.
 
 Une origine comprend le protocole, le domaine et le port éventuel, sans chemin ni slash final.
@@ -87,10 +87,18 @@ Avec Docker Compose, ajoutez ces entrées à la liste ``environment`` existante 
 .. code-block:: yaml
 
     - GRIST_API_URL=https://grist.numerique.gouv.fr
-    - GRIST_PROXY_TIMEOUT=20
+    - GRIST_PROXY_TIMEOUT=120
     - GRIST_CORS_ORIGINS=http://localhost:5051,https://cartes.example.org
 
 Les réponses du proxy autorisent ``GET``, ``HEAD`` et les requêtes préliminaires ``OPTIONS`` pour les origines configurées, avec les en-têtes ``Authorization``, ``Content-Type`` et ``Accept``.
+
+Lors d'un import volumineux, Grist peut mettre plus de temps à traiter les lots à mesure que le document grossit. Le message ``Grist API request timed out.`` et le statut HTTP ``504`` sont renvoyés par le proxy Python lorsque son attente réseau expire. La limite de 1 Mo par requête ne garantit pas un temps de traitement inférieur à ce délai.
+
+Après modification de ``GRIST_PROXY_TIMEOUT``, redémarrez Flask ou le service applicatif. Une valeur déjà définie dans l'environnement reste prioritaire sur le défaut. Pour le débogueur VS Code, ajoutez ``"GRIST_PROXY_TIMEOUT": "120"`` dans ``env`` puis redémarrez le débogueur.
+
+Les exemples Docker et systemd fixent le délai Gunicorn à 180 secondes et le modèle Nginx fixe ``proxy_read_timeout`` à 180 secondes pour les appels à mviewerstudio. Adaptez également ces délais sur une installation existante : modifier uniquement le délai Python ne suffit pas si un autre intermédiaire coupe la requête plus tôt.
+
+Un lot interrompu par un délai dépassé n'est pas rejoué automatiquement : Grist peut l'avoir enregistré sans que sa réponse ait été reçue. Les lots précédemment confirmés restent dans la table. Vérifiez la table dans Grist avant de relancer l'import ; le pourcentage affiché représente uniquement les enregistrements confirmés.
 
 Les réponses d'erreur portent aussi les en-têtes CORS. Les écritures inter-origines et les cookies inter-origines ne sont pas activés.
 
