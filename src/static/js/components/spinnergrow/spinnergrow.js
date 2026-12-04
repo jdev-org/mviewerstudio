@@ -4,6 +4,8 @@
  * Usage:
  * `const spinner = new SpinnerGrow({ label: "Chargement…" });`
  * `target.appendChild(spinner.render());`
+ * With progress: `new SpinnerGrow({ showProgress: true })`, then
+ * `spinner.setProgress(5000, 10000, "Uploading records…")`.
  */
 let spinnerGrowInstanceId = 0;
 
@@ -36,6 +38,7 @@ function normalizeClasses(classes) {
  * @param {string|string[]} [options.spinnerClasses] Additional classes applied to the spinner.
  * @param {boolean} [options.visible=true] Whether the spinner is initially visible.
  * @param {string} [options.color="primary"] The color of the spinner.
+ * @param {boolean} [options.showProgress=false] Show the label and percentage beside the spinner.
  * @returns {void}
  */
 const SpinnerGrow = function (options = {}) {
@@ -49,6 +52,10 @@ const SpinnerGrow = function (options = {}) {
   this.visible = options.visible !== false;
   this.color = options.color || "primary";
   this.spinner = null;
+  this.showProgress = options.showProgress === true;
+  this.progress = 0;
+  this.labelElement = null;
+  this.progressElement = null;
 
   this.element = document.createElement("div");
   this.element.classList.add("spinner-grow-container");
@@ -65,7 +72,7 @@ SpinnerGrow.prototype.getSpinner = function () {
 };
 
 /**
- * Update the text exposed to screen readers.
+ * Update the accessible label, also visible when showProgress is enabled.
  *
  * @param {string} label Loading label.
  * @returns {HTMLElement} Component container.
@@ -73,11 +80,30 @@ SpinnerGrow.prototype.getSpinner = function () {
 SpinnerGrow.prototype.setLabel = function (label) {
   this.label = label || "";
 
-  const hiddenLabel = this.element.querySelector(".visually-hidden");
-  if (hiddenLabel) {
-    hiddenLabel.textContent = this.label;
+  if (this.labelElement) {
+    this.labelElement.textContent = this.label;
   }
 
+  return this.element;
+};
+
+/**
+ * Update the percentage without restarting the spinner animation.
+ * Values are retained across renders, even when percentage display is disabled.
+ * @param {number} completed Number of successfully processed items.
+ * @param {number} total Total number of items to process; zero resets progress.
+ * @param {string} [label] Optional replacement status message.
+ * @returns {HTMLElement} Component container.
+ */
+SpinnerGrow.prototype.setProgress = function (completed, total, label) {
+  let percent = 0;
+  if (total > 0) percent = Math.min(100, Math.max(0, (completed / total) * 100));
+  // Avoid displaying 100% before the last item has been confirmed.
+  this.progress = Math.floor(percent);
+  if (label !== undefined) this.setLabel(label);
+  if (this.progressElement) {
+    this.progressElement.textContent = `${this.progress}%`;
+  }
   return this.element;
 };
 
@@ -128,11 +154,30 @@ SpinnerGrow.prototype.render = function () {
 
   spinner.classList.add(...this.spinnerClasses);
 
-  const hiddenLabel = document.createElement("span");
-  hiddenLabel.className = "visually-hidden";
-  hiddenLabel.textContent = this.label;
+  const label = document.createElement("span");
+  label.textContent = this.label;
+  this.labelElement = label;
+  this.progressElement = null;
 
-  this.element.replaceChildren(spinner, hiddenLabel);
+  if (this.showProgress) {
+    // Keep progress outside the animated element so text stays readable.
+    spinner.removeAttribute("role");
+    spinner.setAttribute("aria-hidden", "true");
+    const status = document.createElement("div");
+    status.className = "ms-3";
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-live", "polite");
+    status.setAttribute("aria-atomic", "true");
+    const percentage = document.createElement("span");
+    percentage.className = "ms-2 fw-bold";
+    percentage.textContent = `${this.progress}%`;
+    this.progressElement = percentage;
+    status.append(label, percentage);
+    this.element.replaceChildren(spinner, status);
+  } else {
+    label.className = "visually-hidden";
+    this.element.replaceChildren(spinner, label);
+  }
   this.spinner = spinner;
   this.setVisible(this.visible);
 

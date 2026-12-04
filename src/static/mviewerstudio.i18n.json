@@ -1,5 +1,8 @@
 {
   "fr": {
+    "grist.import.upload_preparing": "Préparation de l’envoi des données…",
+    "grist.import.upload_progress": "Envoi des données : {completed} / {total} enregistrements…",
+    "grist.import.upload_checking": "Envoi terminé. Vérification des données dans Grist…",
     "style_editor.support.polygons": "Polygones",
     "style_editor.support.centroids": "Centroïdes",
     "style_editor.loading_referential": "Chargement du support géographique…",
@@ -781,6 +784,9 @@
     "style_editor.error.representation": "Cette représentation n’est pas disponible pour les supports géographiques configurés."
   },
   "en": {
+    "grist.import.upload_preparing": "Preparing data upload…",
+    "grist.import.upload_progress": "Uploading data: {completed} / {total} records…",
+    "grist.import.upload_checking": "Upload complete. Checking data in Grist…",
     "style_editor.support.polygons": "Polygons",
     "style_editor.support.centroids": "Centroids",
     "style_editor.loading_referential": "Loading geographic support…",

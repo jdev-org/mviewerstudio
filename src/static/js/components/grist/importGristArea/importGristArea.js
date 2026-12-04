@@ -158,6 +158,7 @@ const importGristArea = function (activeType = "file", options = {}) {
     label: mviewer.tr("grist.import.sending"),
     classes: "d-flex justify-content-center align-items-center py-4",
     small: false,
+    showProgress: true,
     visible: false,
   });
   this.documentOptionsPromise = null;
@@ -591,6 +592,7 @@ importGristArea.prototype.getSourceData = async function () {
 /**
  * Send the currently previewed file data to Grist.
  * Store the created table, update wizard navigation, and show its Grist link.
+ * Update upload progress only after each batch has been confirmed by the API.
  *
  * @returns {Promise<Object>} Created Grist table information.
  * @throws {Error} When the file is invalid or the Grist import fails.
@@ -611,7 +613,17 @@ importGristArea.prototype.sendFileToGrist = async function () {
     this.getFileTableName(),
     this.getFileDocumentName(),
     this.apiKey,
-    this.documentNameSelect.getValue() === "create"
+    this.documentNameSelect.getValue() === "create",
+    {
+      onProgress: ({ completedItems }) => {
+        const total = getRows(parsedData).length;
+        const message = mviewer
+          .tr("grist.import.upload_progress")
+          .replace("{completed}", completedItems.toLocaleString())
+          .replace("{total}", total.toLocaleString());
+        this.fileSendingSpinner.setProgress(completedItems, total, message);
+      },
+    }
   );
 
   this.sentTable = result;
@@ -633,7 +645,8 @@ importGristArea.prototype.sendFileToGrist = async function () {
 /**
  * Send the imported file when needed, then verify that the target Grist table
  * can be read and contains usable data.
- * Show the spinner during file preparation and always restore preview controls.
+ * Show upload progress during preparation, sending and final verification.
+ * Always restore preview controls after success or failure.
  * Notify the column callback once the source data has been validated.
  *
  * @returns {Promise<Object>} Validated Grist source data.
@@ -650,6 +663,14 @@ importGristArea.prototype.prepareForLocationStep = async function () {
       await this.sendFileToGrist();
     }
 
+    if (isFile) {
+      const total = getRows(this.fileVerification.parsedData).length;
+      this.fileSendingSpinner.setProgress(
+        total,
+        total,
+        mviewer.tr("grist.import.upload_checking")
+      );
+    }
     const sourceData = await this.getSourceData();
 
     if (!sourceData.rows.length || !sourceData.fields.length) {
@@ -666,11 +687,19 @@ importGristArea.prototype.prepareForLocationStep = async function () {
 };
 
 /**
- * Show the upload spinner and hide preview controls while preparing a file.
+ * Show the spinner with progress while preparing a file, hiding preview controls.
+ * Reset progress only when a new operation starts, preserving it during rerenders.
  * @param {boolean} sending Whether a file request is in progress.
  * @returns {void}
  */
 importGristArea.prototype.setFileSending = function (sending) {
+  if (sending && !this.fileSending) {
+    this.fileSendingSpinner.setProgress(
+      0,
+      0,
+      mviewer.tr("grist.import.upload_preparing")
+    );
+  }
   this.fileSending = sending;
   this.fileSendingSpinner.setVisible(sending);
   this.filePreviewContent.classList.toggle("d-none", sending);
