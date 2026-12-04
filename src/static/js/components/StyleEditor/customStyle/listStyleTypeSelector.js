@@ -11,7 +11,13 @@ const ListStyleTypeSelector = function (geometry = "Point", supports = []) {
   let geometries = [geometry];
   if (this.grouped) geometries = supports.map((support) => support.geometry);
   this.types = geometries.flatMap((supportGeometry) =>
-    STYLE_TYPES.filter((type) => type.geom.includes(supportGeometry)).map((type) => ({
+    STYLE_TYPES.filter((type) => {
+      const isCentroid =
+        supportGeometry === "Point" &&
+        supports.some((support) => support.geometry === "Point");
+      if (isCentroid && type.value === "analyse") return false;
+      return type.geom.includes(supportGeometry);
+    }).map((type) => ({
       ...type,
       geometry: supportGeometry,
     }))
