@@ -28,6 +28,6 @@ export const RULE_PREVIEW = {
   width: 70,
   height: 40,
   padding: 4,
-  symbolSize: 24,
+  symbolSize: 10,
   svgNamespace: "http://www.w3.org/2000/svg",
 };
