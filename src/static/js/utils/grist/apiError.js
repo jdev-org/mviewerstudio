@@ -53,6 +53,9 @@ export const createGristApiError = async (response) => {
   const message = mviewer.tr("api.error.message").replace("{message}", () => apiMessage);
   const error = new Error(message);
   error.name = "GristApiError";
+  // Preserve the status and Retry-After to control batch retries after HTTP 429.
+  error.status = response.status;
+  error.headers = response.headers;
   return error;
 };
 

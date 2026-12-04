@@ -1,4 +1,5 @@
 import { readGristResponse } from "../../../utils/grist/apiError.js";
+import { requestInBatches } from "../../../utils/requestBatches.js";
 import {
   createWorkspaceDoc,
   getDocTables,
@@ -333,6 +334,8 @@ const getActualTable = async (instanceUrl, docId, tableId, gristApiKey) => {
  * @param {string} documentName Selected document id or name to create.
  * @param {string} gristApiKey Grist API key.
  * @param {boolean} [createDocument=false] Whether to create a new document.
+ * @param {Object} [batchOptions] Batch size, byte limit, delay and retry overrides
+ * accepted by requestInBatches. Previously uploaded batches remain on failure.
  * @returns {Promise<{docId: string|number, tableId: string|number, tableRef: string|number, rowsCount: number, url: string}>} Upload result.
  * @throws {Error} When validation, document/table creation, column matching, or row upload fails.
  */
@@ -341,7 +344,8 @@ export const sendParsedFileToGrist = async (
   tableName,
   documentName,
   gristApiKey,
-  createDocument = false
+  createDocument = false,
+  batchOptions = {}
 ) => {
   const rows = getRows(parsedData);
   const headers = getHeaders(rows, parsedData);
@@ -422,12 +426,23 @@ export const sendParsedFileToGrist = async (
     return column.id;
   });
 
-  await postRecordsToTable(
-    gristConfig.apiUrl,
-    docId,
-    actualTableId,
+  // Build records incrementally to avoid a single oversized JSON.stringify
+  // call, then await each batch response before sending the next one.
+  await requestInBatches(
+    rows,
+    (payload) =>
+      postRecordsToTable(
+        gristConfig.apiUrl,
+        docId,
+        actualTableId,
+        payload,
+        gristApiKey
+      ).then(readJson),
     {
-      records: rows.map((row) => ({
+      ...batchOptions,
+      // Include Grist's required JSON envelope in the batch size calculation.
+      createPayload: (records) => ({ records }),
+      mapItem: (row) => ({
         fields: actualColumnIds.reduce((record, columnId, index) => {
           record[columnId] = getGristCellValue(
             getCellValue(row, headers[index], index),
@@ -435,10 +450,9 @@ export const sendParsedFileToGrist = async (
           );
           return record;
         }, {}),
-      })),
-    },
-    gristApiKey
-  ).then(readJson);
+      }),
+    }
+  );
 
   return {
     docId,
