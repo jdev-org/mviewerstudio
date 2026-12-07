@@ -334,6 +334,24 @@ styleEditor.prototype.calculate = async function (event) {
  * @returns {void} Recharge le contenu et restaure le mode enregistré sur la couche.
  */
 styleEditor.prototype.reset = function (options = {}) {
+  const updatesStyles =
+    options.layerId === this.layerId &&
+    Object.hasOwn(options, "styles") &&
+    Object.keys(options).every((key) =>
+      ["layerId", "styles", "stylesLoading"].includes(key)
+    );
+  if (updatesStyles) {
+    // Une réponse WMS tardive doit conserver les règles et les fenêtres en cours d'édition.
+    this.options = { ...this.options, ...options };
+    const previousSelector = this.styleSelector;
+    this.styleSelector = new StyleSelector(this.options);
+    this.styleSelector.element.classList.toggle(
+      "d-none",
+      this.activeMode !== STYLE_MODES.EXISTING
+    );
+    previousSelector.element.replaceWith(this.styleSelector.render());
+    return;
+  }
   this.styleLoadRequest = null;
   this.loadingCustomStyle = false;
   this.styleLoadError = null;
@@ -403,6 +421,7 @@ styleEditor.prototype.setActiveMode = function (mode) {
     if (layer && layer.fields) this.setFields(Object.keys(layer.fields));
   }
   this.activeMode = mode;
+  this.options.styleMode = mode;
   this.customStyle.options.styleMode = mode;
   this.element.querySelectorAll("[data-style-mode]").forEach((button) => {
     const isActive = button.dataset.styleMode === mode;

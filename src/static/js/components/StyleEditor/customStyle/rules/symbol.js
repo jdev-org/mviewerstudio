@@ -66,6 +66,7 @@ export default class SymbolPanel extends FieldsPanel {
       externalGraphic.closest("label").classList.toggle("d-none", !visible);
       // Une URL masquée ne doit pas bloquer la validation du formulaire.
       externalGraphic.disabled = !visible;
+      if (!visible) externalGraphic.value = "";
     };
     shape.addEventListener("change", updateVisibility);
     updateVisibility();
