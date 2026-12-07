@@ -469,8 +469,7 @@ styleEditor.prototype.render = function () {
     this.customStyle.render(),
     this.legendSelector.render(),
     this.labels.render(),
-    this.customStyle.preview.render(),
-    this.customStyle.legendPreview.render()
+    this.customStyle.preview.render()
   );
   this.renderGristSource();
 

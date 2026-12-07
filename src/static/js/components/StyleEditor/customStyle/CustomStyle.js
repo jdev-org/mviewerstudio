@@ -238,6 +238,7 @@ CustomStyle.prototype.render = function () {
       getSupport: () =>
         this.supports.find((support) => support.geometry === this.geometry),
     });
+    this.preview.panel.content.appendChild(this.legendPreview.render());
   }
   this.card.setItems([this.styleTypeSelector.render(), this.content]);
   this.showType(this.styleTypeSelector.value);

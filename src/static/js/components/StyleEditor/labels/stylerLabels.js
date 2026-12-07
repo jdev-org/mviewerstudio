@@ -154,7 +154,7 @@ stylerLabels.prototype.createScaleSelect = function () {
 stylerLabels.prototype.createAccordion = function () {
   this.panel = new Accordion({
     title: mviewer.tr("style_editor.labels.settings"),
-    expanded: true,
+    expanded: false,
     classes: "styler-labels mt-3",
   });
   this.element = this.panel.element;

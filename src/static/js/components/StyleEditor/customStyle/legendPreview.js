@@ -1,4 +1,3 @@
-import Accordion from "../../accordion/accordion.js";
 import RulePreview from "./rules/rulePreview.js";
 import { createGeoStylerStyle } from "../../../utils/styler/style.js";
 import { restoreSymbolizer } from "../../../utils/styler/readStyle.js";
@@ -8,14 +7,13 @@ export default class LegendPreview {
   /** @param {Function} getConfiguration Returns the current custom style configuration. */
   constructor(getConfiguration) {
     this.getConfiguration = getConfiguration;
-    this.panel = new Accordion({
-      title: mviewer.tr("style_editor.legend.preview"),
-      expanded: true,
-      classes: "style-legend-preview",
-    });
-    this.element = this.panel.element;
-    this.content = this.panel.content;
-    this.content.classList.add("small");
+    this.element = document.createElement("section");
+    this.element.className = "style-legend-preview mt-3";
+    const heading = document.createElement("h6");
+    heading.textContent = mviewer.tr("style_editor.legend.preview");
+    this.content = document.createElement("div");
+    this.content.className = "small";
+    this.element.append(heading, this.content);
   }
 
   /** Redraws the legend with separate size and color variables.
@@ -101,7 +99,7 @@ export default class LegendPreview {
     this.content.appendChild(group);
   }
 
-  /** @returns {HTMLElement} Collapsible legend panel, preserving its open state. */
+  /** @returns {HTMLElement} Legend content displayed below the preview map. */
   render() {
     return this.element;
   }

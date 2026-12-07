@@ -17,7 +17,11 @@ export default class DataPreview {
   constructor(options) {
     this.options = options;
     const title = mviewer.tr("style_editor.preview.title");
-    this.panel = new Accordion({ title, classes: "custom-style-preview" });
+    this.panel = new Accordion({
+      title,
+      expanded: true,
+      classes: "custom-style-preview",
+    });
     this.element = this.panel.element;
     this.mapPreview = new MapPreview({
       title,
