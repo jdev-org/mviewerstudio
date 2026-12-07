@@ -973,6 +973,7 @@ var mv = (function () {
         if (!config.temp.layers[layerid]) config.temp.layers[layerid] = {};
         config.temp.layers[layerid].type = "csv";
         delete config.temp.layers[layerid].csvData;
+        delete config.temp.layers[layerid].features;
         [...document.querySelectorAll("#mod-layerOptions .layerOption-csv")].forEach(
           (e) => e.classList.remove("d-none")
         );
@@ -1028,6 +1029,18 @@ var mv = (function () {
             config.temp.layers[layerid].fields = Object.fromEntries(
               fields.map((field) => [field, {}])
             );
+            let previewRows = data.data.slice(0, mv.constants.dataPreviewLimit);
+            if (!previewRows.length) {
+              previewRows = [Object.fromEntries(fields.map((field) => [field, ""]))];
+            }
+            config.temp.layers[layerid].features = previewRows.map((row) => ({
+              type: "Feature",
+              geometry: null,
+              properties: row,
+            }));
+            mv.createDispatchEvent("wfsFeaturesReady", {
+              features: config.temp.layers[layerid].features,
+            });
             const styleEditor = document.querySelector(
               "#layer-style-editor .style-editor"
             );
@@ -3147,6 +3160,13 @@ var mv = (function () {
       }
     },
     openTemplateGenerator: () => {
+      if (mv.templateGeneratorReadyListener) {
+        document.removeEventListener(
+          "wfsFeaturesReady",
+          mv.templateGeneratorReadyListener
+        );
+        delete mv.templateGeneratorReadyListener;
+      }
       if (mv.templateGenerator) {
         mv.destroyTemplateGenerator();
       }
@@ -3154,12 +3174,13 @@ var mv = (function () {
       const data = config.temp.layers[layerId]?.features;
       if (!data) {
         document.getElementById("templateGeneratorEdit").classList.add("d-none");
-        document.addEventListener("wfsFeaturesReady", () => {
-          mv.templateGenerator = new mv.templateGeneratorComponent(
-            config.temp.layers[layerId]?.features
-          );
-          document.getElementById("templateGeneratorEdit").classList.remove("d-none");
-        });
+        mv.templateGeneratorReadyListener = () => {
+          const currentLayerId = $(".layers-list-item.active").attr("data-layerid");
+          if (currentLayerId !== layerId || !config.temp.layers[layerId]?.features)
+            return;
+          mv.openTemplateGenerator();
+        };
+        document.addEventListener("wfsFeaturesReady", mv.templateGeneratorReadyListener);
       } else {
         mv.templateGenerator = new mv.templateGeneratorComponent(data);
         document.getElementById("templateGeneratorEdit").classList.remove("d-none");
