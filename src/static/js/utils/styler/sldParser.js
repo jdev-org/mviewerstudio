@@ -3,7 +3,7 @@ import { EXTERNAL_GRAPHIC_FORMATS } from "./constants.js";
 /**
  * Creates the SLD parser with image format detection independent of URL parameters.
  * @param {Object} options GeoStyler SLD parser options, including sldVersion.
- * @returns {Object} Parser preserving image URLs and filling recognized MIME types.
+ * @returns {Object} Parser escaping XML values, preserving image URLs and filling recognized MIME types.
  */
 export function createSldParser(options) {
   class SldParser extends globalThis.GeoStylerSLDParser.SldStyleParser {
@@ -25,5 +25,12 @@ export function createSldParser(options) {
       return resource;
     }
   }
-  return new SldParser(options);
+  return new SldParser({
+    ...options,
+    builderOptions: {
+      ...options.builderOptions,
+      // Escape URL parameters during serialization, exactly once.
+      processEntities: true,
+    },
+  });
 }
