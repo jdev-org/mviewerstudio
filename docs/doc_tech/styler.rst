@@ -136,6 +136,9 @@ Prévisualisation
 * Backend : ``REFERENTIAL_PREVIEW_LIMIT = 100`` dans ``utils/grist_join.py`` ; limite des valeurs de jointure de ``api/grist/refgeo/preview``.
 * Maintenir les deux limites cohérentes ; le nombre de résultats d’interrogation de l’application publiée reste indépendant.
 * Aperçu en lecture seule ; géométrie Grist manquante complétée à la sauvegarde si nécessaire.
+* Les étiquettes de l’aperçu OpenLayers utilisent ``overflow: true`` pour rester visibles
+  lorsque le texte dépasse la largeur du polygone ou la longueur de la ligne.
+  Ce réglage est appliqué au style OpenLayers après lecture du SLD.
 
 Stockage et lecture des SLD
 ---------------------------
@@ -147,6 +150,7 @@ Stockage et lecture des SLD
      "conf_path_from_mviewer": "apps/store/"
    }
 
+* Les styles générés utilisent SLD 1.0.0 par défaut. Le contenu SLD saisi manuellement conserve sa version à la sauvegarde.
 * URL publique : ``mviewer_instance`` + ``conf_path_from_mviewer``.
 * Pour les couches WMS, la sauvegarde inscrit une URL SLD absolue dans le XML, résolue depuis ``mviewer_instance``, afin que GeoServer puisse charger le fichier. Les couches CSV conservent le chemin renvoyé par le backend.
 * Stockage disque : ``EXPORT_CONF_FOLDER/<publisher>/<id>/styles`` ; doit correspondre au stockage exposé par mviewer.

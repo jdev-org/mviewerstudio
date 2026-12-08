@@ -277,7 +277,7 @@ export const createGeoStylerStyle = (configuration, name = "") => {
 };
 
 /**
- * Serialize a GeoStyler style as SLD 1.1.0 with SE 1.1 symbolizers by default.
+ * Serialize a GeoStyler style as SLD 1.0.0 by default.
  * @param {Object} style GeoStyler style containing name and rules.
  * @param {Object} [options={}] SldStyleParser options, including sldVersion.
  * @param {string} [options.layerName] Technical WMS name for NamedLayer/Name.

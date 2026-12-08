@@ -1,6 +1,6 @@
 /** Shared style defaults, limits and representation behavior, independent of editor forms. */
 
-export const DEFAULT_SLD_VERSION = "1.1.0";
+export const DEFAULT_SLD_VERSION = "1.0.0";
 
 export const DATA_PREVIEW_LIMIT = 100;
 
