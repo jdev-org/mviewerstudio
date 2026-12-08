@@ -164,3 +164,25 @@ Stockage et lecture des SLD
    Sauvegarde : SLD puis JSON avec le même identifiant. Après succès du JSON, seule cette paire est conservée
    dans le dossier ``styles`` de la carte, toutes couches confondues.
    Un XML référençant un ancien fichier supprimé ne peut plus le charger, même avec le repli mviewer.
+
+Édition avancée du SLD
+----------------------
+
+Dans « Style personnalisé », le mode avancé affiche un accordéon « Editeur de contenu SLD »,
+replié par défaut et placé après l’aperçu en dernière position.
+Il partage le composant ``js/components/xmlEditor/xmlEditor.js`` avec la fenêtre
+``mod-xmleditor`` : numéros de ligne, défilement synchronisé et indentation par Tab.
+
+* Le SLD généré par le formulaire est affiché avec indentation.
+* La saisie actualise la carte après une pause de 300 ms, sans enregistrer de fichier.
+* Une erreur XML ou SLD conserve la saisie et le dernier aperçu valide ; elle empêche
+  l’enregistrement du style jusqu’à correction.
+* La sauvegarde conserve exactement le SLD saisi, y compris les options propres au serveur.
+  Le JSON associé contient le style GeoStyler lu et ``studioConfiguration`` pour restaurer
+  le formulaire et le code lors de la réouverture.
+* Toute modification du formulaire graphique, y compris des étiquettes, régénère le SLD
+  et remplace les modifications manuelles. Désactiver le mode avancé masque seulement
+  l’éditeur ; le code saisi reste utilisé pour l’aperçu et la sauvegarde.
+
+L’aperçu vectoriel utilise les fonctionnalités SLD prises en charge par le moteur de
+prévisualisation ; les options propres à GeoServer sont conservées dans le fichier publié.

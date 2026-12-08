@@ -73,3 +73,8 @@
     background: #767987;
     border-radius: 8px;
 }
+
+.style-sld-editor .xml-editor {
+    height: 45vh;
+    min-height: 260px;
+}

@@ -70,7 +70,7 @@
     "style_editor.legend.preview": "Légende",
     "style_editor.title": "Éditeur de style",
     "style_editor.preview.title": "Aperçu",
-    "style_editor.sld.title": "Code SLD",
+    "style_editor.sld.title": "Editeur de contenu SLD",
     "style_editor.sld.description": "Modifiez le SLD pour actualiser l’aperçu en direct. Le code saisi est conservé à la sauvegarde. Toute modification du formulaire régénère le SLD et remplace vos modifications du code.",
     "style_editor.sld.invalid": "Le document SLD est invalide. Corrigez le code avant de sauvegarder.",
     "style_editor.preview.empty": "Aucune géométrie disponible pour la prévisualisation.",
