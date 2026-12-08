@@ -6,6 +6,8 @@ import { FieldsPanel } from "./fields.js";
 import { SYMBOL_FIELDS } from "../../formDefinitions.js";
 import { DEFAULT_SYMBOL } from "../../../../utils/styler/constants.js";
 
+const orderRulePanelsByName = ["fill", "stroke", "symbol", "scaleDenominator"];
+
 /** Cartes de configuration adaptées à la géométrie. */
 export default class RuleConfigPanel {
   constructor({ geometry = "Point", type = "simple", rule = {}, ruleMode = "all" } = {}) {
@@ -34,7 +36,7 @@ export default class RuleConfigPanel {
   render() {
     this.element.replaceChildren();
 
-    for (const name of ["scaleDenominator", "fill", "stroke", "symbol"]) {
+    for (const name of orderRulePanelsByName) {
       if (this.panels[name]) this.element.appendChild(this.panels[name].render());
     }
 
