@@ -436,7 +436,7 @@ paths:
     post:
       tags: [Files]
       summary: Save an application SLD or GeoStyler JSON style
-      description: Requires an authenticated user from the map owner's organization, identified by the trusted proxy. Stores a UTF-8 SLD or GeoStyler JSON file under <organization>/<map id>/styles. An existing filename is replaced. Send both files as <style id>.sld and <style id>.json. The readable style name is stored inside the SLD and JSON documents.
+      description: Allows authenticated and anonymous users within the map owner's organization. The organization comes from the trusted proxy sec-org header, falling back to DEFAULT_ORG when absent. Stores a UTF-8 SLD or GeoStyler JSON file under <organization>/<map id>/styles. An existing filename is replaced. Send both files as <style id>.sld and <style id>.json. The readable style name is stored inside the SLD and JSON documents.
       requestBody:
         required: true
         content:
@@ -473,8 +473,6 @@ paths:
                     type: string
         '400':
           description: Unknown application, invalid filename, invalid SLD or GeoStyler JSON document
-        '401':
-          description: Authentication required
         '403':
           description: Access denied
 

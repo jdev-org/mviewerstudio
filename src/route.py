@@ -861,16 +861,13 @@ def saveLayerStyle(id) -> Response:
     """
     Store an application's UTF-8 SLD or associated GeoStyler JSON document.
     Each layer reuses its own SLD/JSON basename when updating its style.
+    Anonymous users use the same organization access check as authenticated users.
 
     :param id: application UUID
     :returns: JSON filename and public filepath; a new SLD defaults to a unique UUID
     :raises BadRequest: for invalid SLD, GeoStyler JSON, encoding or filename
-    :raises Unauthorized: when no authenticated user is provided by the proxy
+    :raises Forbidden: when the application belongs to another organization
     """
-    username = current_user.username.strip()
-    if not username or username == "anonymous":
-        raise Unauthorized("Authentication required to save a layer style !")
-
     directory, relative_directory = get_layer_styles_directory(id)
     try:
         raw_style = request.data.decode("utf-8")

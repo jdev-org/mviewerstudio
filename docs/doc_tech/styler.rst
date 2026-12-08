@@ -150,6 +150,9 @@ Stockage et lecture des SLD
 * URL publique : ``mviewer_instance`` + ``conf_path_from_mviewer``.
 * Stockage disque : ``EXPORT_CONF_FOLDER/<publisher>/<id>/styles`` ; doit correspondre au stockage exposé par mviewer.
 * Lecture Studio : ``api/styles/<id>?filename=<nom>.sld``, avec contrôle de l’organisation propriétaire.
+* Sauvegarde Studio : les utilisateurs anonymes peuvent enregistrer les fichiers SLD et JSON
+  d’une carte de leur organisation. Sans en-tête ``sec-org``, le backend utilise ``DEFAULT_ORG``.
+  Les cartes des autres organisations restent inaccessibles.
 * Backend 404 : repli vers l’URL complète mviewer, via ``app_conf.proxy`` si configuré.
 * Backend 401, 403 ou 500 : erreur sans repli.
 * SLD externe : URL résolue depuis mviewer, proxy général pour une origine distante si configuré.
