@@ -82,6 +82,22 @@ Avec le débogueur VS Code, ajoutez la variable dans ``env`` de ``.vscode/launch
 
     "GRIST_CORS_ORIGINS": "http://localhost:5051"
 
+Pour une instance Grist locale sur ``http://localhost:8484``, définissez aussi
+``"GRIST_API_URL": "http://localhost:8484"`` dans ce même bloc ``env`` et
+``"instance_url": "http://localhost:8484/"`` dans ``app_conf.grist``.
+Redémarrez ensuite le débogueur. Le paramètre frontend ``instance_url`` ne
+modifie pas la destination du proxy Python : sans ``GRIST_API_URL``, celui-ci
+continue d'appeler ``https://grist.numerique.gouv.fr``. Une clé de l'instance
+locale peut alors être refusée avec un statut ``401`` lors de sa validation.
+Utilisez une clé générée sur l'instance ciblée. Si Flask tourne dans un
+conteneur, ``GRIST_API_URL`` doit être une adresse de Grist accessible depuis
+ce conteneur ; ``localhost`` y désigne le conteneur lui-même.
+
+Si Grist utilise ``GRIST_SINGLE_ORG=grist``, ajoutez aussi ``"org_id": "grist"``
+dans ``app_conf.grist``. Cette valeur doit correspondre au domaine du site
+imposé par Grist. Sans ``org_id``, Studio utilise l'espace ``Personal`` : les
+documents créés par l'API peuvent alors être absents du site affiché dans Grist.
+
 Avec Docker Compose, ajoutez ces entrées à la liste ``environment`` existante du service ``mviewerstudio``, puis recréez ce service :
 
 .. code-block:: yaml
