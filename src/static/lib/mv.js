@@ -816,9 +816,8 @@ var mv = (function () {
       $("#frm-searchengine").val(layer.searchengine).trigger("change");
       $("#frm-fusesearchkeys").val(layer.fusesearchkeys);
       $("#frm-fusesearchresult").val(layer.fusesearchresult);
-      $("#frm-infoformat option[value='" + layer.infoformat + "']")
-        .prop("selected", true)
-        .trigger("change");
+      $("#frm-infoformat option[value='" + layer.infoformat + "']").prop("selected", true);
+      $("#frm-infoformat").trigger("change");
       if (layer.metadata) {
         $("#frm-metadata").val(layer.metadata);
       }
