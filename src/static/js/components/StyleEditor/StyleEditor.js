@@ -434,7 +434,7 @@ styleEditor.prototype.setActiveMode = function (mode) {
   this.legendSelector.element.hidden = mode === STYLE_MODES.CUSTOM;
 };
 
-/** Affiche la saisie Grist séparément et attend ses données avant de montrer l'éditeur.
+/** Show the loading status while waiting for Grist data before enabling the editor.
  * @returns {void}
  */
 styleEditor.prototype.updateCustomVisibility = function () {
@@ -481,7 +481,7 @@ styleEditor.prototype.render = function () {
   return this.element;
 };
 
-/** Monte la saisie de clé Grist dans une div sœur du panneau personnalisé.
+/** Mount the Grist loading status beside the custom style panel.
  * @returns {void}
  */
 styleEditor.prototype.renderGristSource = function () {

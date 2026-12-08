@@ -86,8 +86,9 @@ Modifier la localisation et le style
 ------------------------------------
 
 * Rouvrir les paramètres de la donnée pour modifier la localisation ou le style.
+* Si la clé API Grist manque, la saisir et la valider en haut de la fenêtre, avant les onglets. Les onglets Données et Style affichent « Veuillez saisir la clé API » en attendant la saisie. Les données se chargent après validation.
 * Nouvelle jointure : colonnes et projection actualisées ; un changement de référentiel ou de support peut réinitialiser le style personnalisé CSV.
-* Styler : valider l’accès Grist pour charger champs et aperçu.
+* Styler : utilise la clé API validée dans la fenêtre des paramètres pour charger les champs et l’aperçu, sans second formulaire de connexion.
 * Support de centroïdes configuré : choix entre représentations polygonales et ponctuelles.
 * Aperçu des centroïdes : lecture seule du référentiel ; colonne Grist complétée à la sauvegarde si nécessaire.
 * Aucun centroïde calculé automatiquement : utilisation de la couche configurée.

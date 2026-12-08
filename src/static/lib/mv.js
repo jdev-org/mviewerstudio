@@ -760,6 +760,9 @@ var mv = (function () {
       $("#layer_conf5 form").trigger("reset");
       $("#layer_conf6 form").trigger("reset");
       $("#layer-grist-data-preview").empty();
+      const apiKeyContainer = document.getElementById("layer-api-key");
+      apiKeyContainer.replaceChildren();
+      apiKeyContainer.classList.add("d-none");
       $("#layer_conf7").removeClass("d-none");
       $("#layer-grist-geolocation-content").empty().addClass("d-none");
       $("input[data-role='tagsinput']").tagsinput("removeAll");
@@ -980,16 +983,10 @@ var mv = (function () {
         const apiKey = window.sessionStorage.getItem("mviewerstudio.grist.apiKey");
 
         if (!apiKey) {
-          const GristContent = mv.components.grist.gristContent;
+          previewContainer.innerHTML = `<p class="text-warning" role="status">${mviewer.tr("modal.layer.api_key_required")}</p>`;
           const GristApiKey = mv.components.grist.gristApiKey;
           const gristConfig = _conf.grist || {};
           const authContent = document.createElement("div");
-          const gristContent = new GristContent({
-            idPrefix: "layer-grist-data-api",
-            hideData: true,
-            managedNavigation: true,
-            state: { step: 1, apiKeyReady: false },
-          });
           const gristApiKey = new GristApiKey(
             gristConfig.api_url || gristConfig.instance_url,
             gristConfig.instance_url,
@@ -1007,8 +1004,8 @@ var mv = (function () {
             "modal.layer.grist.api_key_missing"
           )}</div>`;
           authContent.appendChild(gristApiKey.render());
-          gristContent.state.auth = authContent;
-          previewContainer.replaceChildren(gristContent.render());
+          apiKeyContainer.replaceChildren(authContent);
+          apiKeyContainer.classList.remove("d-none");
           return;
         }
 
