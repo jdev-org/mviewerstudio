@@ -25,8 +25,8 @@ RefreshGristListsButton.prototype.setDisabled = function (disabled) {
 };
 
 /**
- * Retourne le bouton en conservant son état et son écouteur de clic.
- * @returns {HTMLButtonElement} Bouton à insérer dans le pied de page.
+ * Return the button while preserving its state and click listener.
+ * @returns {HTMLButtonElement} Button to insert beside the data selection controls.
  */
 RefreshGristListsButton.prototype.render = function () {
   return this.element;

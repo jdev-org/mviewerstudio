@@ -422,6 +422,11 @@ importGristArea.prototype.update = function () {
     gristContent.classList.toggle("d-none", isFileActive);
   }
   this.updateFilePreview();
+  if (isGristActive) {
+    this.element
+      .querySelector("[data-grist-refresh-action]")
+      .replaceChildren(this.refreshButton.render());
+  }
 };
 
 /**
@@ -744,6 +749,12 @@ importGristArea.prototype.updateFilePreview = function () {
   this.filePreviewContent
     .querySelector("[data-file-document-select]")
     .replaceChildren(this.documentNameSelect.render());
+  if (this.activeType === "file") {
+    const refreshContainer = document.createElement("div");
+    refreshContainer.className = "col-3 text-end";
+    refreshContainer.appendChild(this.refreshButton.render());
+    this.documentNameSelect.element.appendChild(refreshContainer);
+  }
   const documentNameContainer = this.filePreviewContent.querySelector(
     "[data-file-document-name]"
   );
@@ -846,6 +857,7 @@ importGristArea.prototype.render = function () {
       <div class="d-none" data-upload-file-preview></div>
     </div>
     <div class="import-type-buttons__content d-none" data-import-content="grist">
+      <div class="d-flex justify-content-end mb-2" data-grist-refresh-action></div>
       <div data-list-grist-tables-area></div>
     </div>
   `;

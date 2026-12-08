@@ -14,6 +14,7 @@ Connexion et choix des données
 4. Passer à la localisation après l’import et la relecture des champs.
 
 Les actions de rafraîchissement rechargent les listes et les colonnes après modification dans Grist.
+Pour un import de fichier, le bouton « Actualiser » se trouve à droite du champ « Document Grist ».
 
 Choisir une localisation
 ------------------------

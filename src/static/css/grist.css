@@ -1030,10 +1030,6 @@ STYLE FOR GRIST IMPORT
 	gap: 8px;
 }
 
-#newlayer-grist-footer [data-refresh-grist-lists] {
-	margin-left: auto;
-}
-
 [data-upload-file-url-area] .switch-card-header {
     padding: 5px 0px;
 }
