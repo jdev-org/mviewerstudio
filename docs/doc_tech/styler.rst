@@ -148,6 +148,7 @@ Stockage et lecture des SLD
    }
 
 * URL publique : ``mviewer_instance`` + ``conf_path_from_mviewer``.
+* Pour les couches WMS, la sauvegarde inscrit une URL SLD absolue dans le XML, résolue depuis ``mviewer_instance``, afin que GeoServer puisse charger le fichier. Les couches CSV conservent le chemin renvoyé par le backend.
 * Stockage disque : ``EXPORT_CONF_FOLDER/<publisher>/<id>/styles`` ; doit correspondre au stockage exposé par mviewer.
 * Lecture Studio : ``api/styles/<id>?filename=<nom>.sld``, avec contrôle de l’organisation propriétaire.
 * Sauvegarde Studio : les utilisateurs anonymes peuvent enregistrer les fichiers SLD et JSON

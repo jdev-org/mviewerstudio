@@ -247,6 +247,13 @@ styleEditor.prototype.saveToLayer = async function (layer, name, mapId) {
     let styleId;
     if (stored && stored.mapId === mapId) styleId = stored.styleId;
     const saved = await customStyle.save(mapId, name, layerName, styleId);
+    let sldUrl = saved.sld.filepath;
+    if (!layer.type || layer.type === "wms") {
+      // The WMS server must fetch the SLD without the browser's URL context.
+      const instance = _conf.mviewer_instance.replace(/\/?$/, "/");
+      const base = new URL(instance, window.location.origin);
+      sldUrl = new URL(sldUrl, base).href;
+    }
     if (support) {
       layer.joinReferential = support.referential.layer_name;
       if (layer.type === "csv") {
@@ -268,7 +275,7 @@ styleEditor.prototype.saveToLayer = async function (layer, name, mapId) {
     layer.customStyle = saved.configuration;
     layer.geoStylerStyle = saved.geoStylerStyle;
     layer.styleId = saved.styleId;
-    layer.sld = saved.sld.filepath;
+    layer.sld = sldUrl;
     layer.customsld = true;
     layer.jsonStyle = saved.json.filepath;
     // La couche d'origine est sauvegardée, mais le formulaire a pu changer pendant l'appel.
