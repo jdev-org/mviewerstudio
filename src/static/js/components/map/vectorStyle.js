@@ -103,6 +103,8 @@ function symbolStyle(symbol, feature) {
     return new ol.style.Style({
       text: new ol.style.Text({
         text,
+        // Keep labels visible when their text is wider than the polygon or line.
+        overflow: true,
         font: `${value.fontStyle || "normal"} ${value.fontWeight || "normal"} ${value.size || 12}px ${(value.font || ["sans-serif"]).join(",")}`,
         fill: new ol.style.Fill({ color: color(value.color, value.opacity) }),
         stroke: new ol.style.Stroke({
