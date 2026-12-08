@@ -1,3 +1,4 @@
+import { readPointStackerTransformation } from "./cluster.js";
 import { EXTERNAL_GRAPHIC_FORMATS } from "./constants.js";
 
 /**
@@ -33,4 +34,31 @@ export function createSldParser(options) {
       processEntities: true,
     },
   });
+}
+
+/**
+ * Validates XML syntax and reads an editable SLD without reserializing its source.
+ * @param {string} sld User-supplied SLD document.
+ * @returns {Promise<Object>} Parsed GeoStyler style.
+ * @throws {Error} When XML or SLD rules cannot be read.
+ */
+export async function parseSld(sld) {
+  const xml = new DOMParser().parseFromString(sld, "application/xml");
+  if (
+    xml.getElementsByTagName("parsererror").length ||
+    xml.documentElement.localName !== "StyledLayerDescriptor"
+  ) {
+    throw new Error(mviewer.tr("style_editor.sld.invalid"));
+  }
+  const parser = createSldParser({});
+  const { output, errors } = await parser.readStyle(sld);
+  if (errors && errors.length) {
+    throw new Error(errors.map((error) => error.message || error).join("\n"));
+  }
+  if (!output || !output.rules || !output.rules.length) {
+    throw new Error(mviewer.tr("style_editor.sld.invalid"));
+  }
+  const pointStacker = readPointStackerTransformation(sld);
+  if (pointStacker) output.pointStacker = pointStacker;
+  return output;
 }

@@ -1,3 +1,4 @@
+import SldEditor from "./sldEditor.js";
 import { getRepresentationSupports } from "../../../utils/styler/referential.js";
 import ListStyleTypeSelector from "./listStyleTypeSelector.js";
 import ListCard from "../../listCard/listCard.js";
@@ -72,9 +73,10 @@ const CustomStyle = function (options = {}) {
   this.content = document.createElement("div");
   customStyleId += 1;
   this.content.id = `style-classifications-${customStyleId}`;
-  this.styleTypeSelector.element.addEventListener("style-type-change", (event) =>
-    this.showType(event.detail)
-  );
+  this.styleTypeSelector.element.addEventListener("style-type-change", (event) => {
+    this.showType(event.detail);
+    if (this.sldEditor) this.sldEditor.refresh();
+  });
 };
 
 /** Displays panels for the selected mode while preserving their input.
@@ -160,6 +162,7 @@ CustomStyle.prototype.showType = function (type) {
     );
   }
   this.legendPreview.update();
+  if (this.sldEditor && !this.sldEditor.modified) this.sldEditor.refresh();
   if (this.preview) {
     if (geometryChanged) this.preview.update();
     else this.preview.refreshStyle();
@@ -195,8 +198,18 @@ CustomStyle.prototype.save = async function (
   styleId = crypto.randomUUID()
 ) {
   const configuration = this.getValue();
-  const geoStylerStyle = createGeoStylerStyle(configuration, name);
-  const sldContent = await geoStylerToSld(geoStylerStyle, { layerName });
+  let geoStylerStyle;
+  let sldContent;
+  if (configuration.advancedSld !== undefined) {
+    const parsed = await this.sldEditor.read();
+    sldContent = parsed.sld;
+    geoStylerStyle = parsed.style;
+    // Keep exact source and graphical settings together for lossless reopening.
+    geoStylerStyle.studioConfiguration = structuredClone(configuration);
+  } else {
+    geoStylerStyle = createGeoStylerStyle(configuration, name);
+    sldContent = await geoStylerToSld(geoStylerStyle, { layerName });
+  }
   const sld = await sendSldFile(mapId, styleId, sldContent);
   const json = await sendJsonStyleStyle(mapId, styleId, geoStylerStyle);
   this.geoStylerStyle = structuredClone(geoStylerStyle);
@@ -220,6 +233,9 @@ CustomStyle.prototype.getValue = function () {
   const support = this.supports.find((item) => item.geometry === this.geometry);
   if (support) value.referentialLayer = support.layerName;
   if (this.labels) value.labels = this.labels.getValue();
+  if (this.sldEditor && this.sldEditor.modified) {
+    value.advancedSld = this.sldEditor.xmlEditor.getValue();
+  }
   return value;
 };
 
@@ -228,6 +244,15 @@ CustomStyle.prototype.getValue = function () {
  * @returns {HTMLElement} Component element.
  */
 CustomStyle.prototype.render = function () {
+  if (!this.sldEditor) {
+    this.sldEditor = new SldEditor({
+      value: (this.state && this.state.advancedSld) || "",
+      generate: () => this.generateSld(),
+      onChange: () => {
+        if (this.preview) this.preview.refreshStyle();
+      },
+    });
+  }
   if (!this.preview) {
     // Panels must exist before the map requests the style configuration.
     this.showType(this.styleTypeSelector.value);
@@ -235,6 +260,7 @@ CustomStyle.prototype.render = function () {
     this.preview = new DataPreview({
       ...this.options,
       getStyle: () => this.getValue(),
+      getSld: () => this.getSld(),
       getSupport: () =>
         this.supports.find((support) => support.geometry === this.geometry),
     });
@@ -258,6 +284,28 @@ CustomStyle.prototype.setFields = function (fields) {
       panel.colorClassification.setFields(fields);
     }
   });
+};
+
+/** @returns {Promise<string>} SLD generated from the current graphical form. */
+CustomStyle.prototype.generateSld = function () {
+  const style = createGeoStylerStyle(
+    this.getValue(),
+    this.options.name || mviewer.tr("style_editor.title")
+  );
+  const support = this.supports.find((item) => item.geometry === this.geometry);
+  let layerName = this.options.id;
+  if (support && this.options.type === "wms") layerName = support.layerName;
+  return geoStylerToSld(style, { layerName, builderOptions: { format: true } });
+};
+
+/** @returns {Promise<string>} Validated manual source or the latest generated SLD. */
+CustomStyle.prototype.getSld = async function () {
+  if (this.sldEditor.modified) {
+    const parsed = await this.sldEditor.read();
+    this.legendPreview.setStyle(parsed.style);
+    return parsed.sld;
+  }
+  return this.generateSld();
 };
 
 export default CustomStyle;

@@ -1,6 +1,8 @@
+import XmlEditor from "./components/xmlEditor/xmlEditor.js";
+
 (function () {
   const editorSelector = "xml-editor-textarea";
-  const lineNumbersSelector = "xml-editor-line-numbers";
+  let xmlEditor;
   const saveButtonSelector = "validXmlEditorFooterBtn";
 
   /**
@@ -141,11 +143,10 @@
   /**
    * Validate and save the XML editor content, then refresh the studio view.
    * @param {HTMLTextAreaElement} editor XML editor textarea.
-   * @param {HTMLElement} lineNumbers Line number container.
    * @param {HTMLButtonElement} saveButton Save button element.
    * @returns {void}
    */
-  const saveXml = (editor, lineNumbers, saveButton) => {
+  const saveXml = (editor, saveButton) => {
     const xmlValue = editor.value.trim();
     const parsedXml = parseXml(xmlValue);
     const xmlId = parsedXml ? getXmlIdentifier(parsedXml) : "";
@@ -187,7 +188,7 @@
       .then(([savedXml, appMeta]) => {
         reloadConfiguration(savedXml, appMeta);
         editor.value = getEditorValue();
-        updateLineNumbers(editor, lineNumbers);
+        xmlEditor.updateLineNumbers();
         $("#mod-xmleditor").modal("hide");
       })
       .catch(() => alertCustom(mviewer.tr("msg.xml_save"), "danger"))
@@ -197,80 +198,25 @@
   };
 
   /**
-   * Refresh line numbers according to the current editor content.
-   * @param {HTMLTextAreaElement} editor XML editor textarea.
-   * @param {HTMLElement} lineNumbers Line number container.
-   * @returns {void}
-   */
-  const updateLineNumbers = (editor, lineNumbers) => {
-    const lineCount = Math.max(editor.value.split("\n").length, 1);
-    lineNumbers.textContent = Array.from(
-      { length: lineCount },
-      (_, index) => index + 1
-    ).join("\n");
-  };
-
-  /**
-   * Keep the line number gutter aligned with the editor scroll position.
-   * @param {HTMLTextAreaElement} editor XML editor textarea.
-   * @param {HTMLElement} lineNumbers Line number container.
-   * @returns {void}
-   */
-  const syncLineNumbersScroll = (editor, lineNumbers) => {
-    lineNumbers.scrollTop = editor.scrollTop;
-  };
-
-  /**
-   * Insert two spaces when the user presses Tab inside the editor.
-   * @param {KeyboardEvent} event Keyboard event emitted by the textarea.
-   * @param {HTMLTextAreaElement} editor XML editor textarea.
-   * @param {HTMLElement} lineNumbers Line number container.
-   * @returns {void}
-   */
-  const insertIndentation = (event, editor, lineNumbers) => {
-    if (event.key !== "Tab") {
-      return;
-    }
-
-    event.preventDefault();
-
-    const indentation = "  ";
-    const start = editor.selectionStart;
-    const end = editor.selectionEnd;
-
-    editor.value = `${editor.value.substring(0, start)}${indentation}${editor.value.substring(end)}`;
-    editor.selectionStart = start + indentation.length;
-    editor.selectionEnd = start + indentation.length;
-    updateLineNumbers(editor, lineNumbers);
-  };
-
-  /**
    * Initialize XML editor DOM bindings and optionally populate its content.
    * @param {boolean} [populateEditor=false] Whether to reload the editor content.
    * @returns {void}
    */
   const initXmlEditor = (populateEditor = false) => {
     const editor = document.getElementById(editorSelector);
-    const lineNumbers = document.getElementById(lineNumbersSelector);
+
     const saveButton = document.getElementById(saveButtonSelector);
 
-    if (!editor || !lineNumbers) {
+    if (!editor) {
       return;
     }
 
-    if (!editor.dataset.xmlEditorReady) {
-      editor.addEventListener("input", () => updateLineNumbers(editor, lineNumbers));
-      editor.addEventListener("scroll", () => syncLineNumbersScroll(editor, lineNumbers));
-      editor.addEventListener("keydown", (event) =>
-        insertIndentation(event, editor, lineNumbers)
-      );
-      editor.dataset.xmlEditorReady = "true";
+    if (!xmlEditor) {
+      xmlEditor = new XmlEditor({ element: editor.parentElement, label: "Edition XML" });
     }
 
     if (saveButton && !saveButton.dataset.xmlEditorReady) {
-      saveButton.addEventListener("click", () =>
-        saveXml(editor, lineNumbers, saveButton)
-      );
+      saveButton.addEventListener("click", () => saveXml(editor, saveButton));
       saveButton.dataset.xmlEditorReady = "true";
     }
 
@@ -278,8 +224,8 @@
       editor.value = getEditorValue();
     }
 
-    updateLineNumbers(editor, lineNumbers);
-    syncLineNumbersScroll(editor, lineNumbers);
+    xmlEditor.updateLineNumbers();
+    xmlEditor.syncScroll();
   };
 
   if (document.readyState === "loading") {

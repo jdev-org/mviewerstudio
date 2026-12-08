@@ -284,7 +284,8 @@ export const loadSldStyle = async (sld) => {
       }
       return {
         geoStylerStyle: style,
-        configuration: geoStylerToConfiguration(style, _conf.labelScales),
+        configuration:
+          style.studioConfiguration || geoStylerToConfiguration(style, _conf.labelScales),
       };
     }
     if (response.status !== 404) {

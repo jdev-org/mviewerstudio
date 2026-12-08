@@ -36,6 +36,7 @@ const styleEditor = function (options = {}) {
   this.layerId = options.layerId || null;
   this.element.addEventListener("calculate", (event) => this.calculate(event));
   const refreshPreviewStyle = () => {
+    if (this.customStyle.sldEditor) this.customStyle.sldEditor.refresh();
     if (this.customStyle.preview) this.customStyle.preview.refreshStyle();
   };
   this.element.addEventListener("input", refreshPreviewStyle);
@@ -154,6 +155,9 @@ styleEditor.prototype.updateLoadStatus = function () {
   const failed = this.styleLoadError !== null;
   this.customStyle.element.inert = this.loadingCustomStyle || failed;
   this.labels.element.inert = this.loadingCustomStyle || failed;
+  if (this.customStyle.sldEditor) {
+    this.customStyle.sldEditor.element.inert = this.loadingCustomStyle || failed;
+  }
   this.customStyle.element.setAttribute("aria-busy", this.loadingCustomStyle);
   const status = this.element.querySelector("[data-style-load-status]");
   if (!status) return;
@@ -448,6 +452,9 @@ styleEditor.prototype.updateCustomVisibility = function () {
   this.labels.element.hidden = !visible;
   if (this.customStyle.preview) this.customStyle.preview.element.hidden = !visible;
   this.customStyle.legendPreview.element.hidden = !visible;
+  if (this.customStyle.sldEditor) {
+    this.customStyle.sldEditor.element.classList.toggle("d-none", !visible);
+  }
 };
 
 /**
@@ -469,7 +476,8 @@ styleEditor.prototype.render = function () {
     this.customStyle.render(),
     this.legendSelector.render(),
     this.labels.render(),
-    this.customStyle.preview.render()
+    this.customStyle.preview.render(),
+    this.customStyle.sldEditor.render()
   );
   this.renderGristSource();
 

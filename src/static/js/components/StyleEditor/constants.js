@@ -31,3 +31,5 @@ export const RULE_PREVIEW = {
   symbolSize: 10,
   svgNamespace: "http://www.w3.org/2000/svg",
 };
+
+export const SLD_EDITOR_DELAY = 300;

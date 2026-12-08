@@ -63,10 +63,37 @@ export default class LegendPreview {
    */
   appendClassification(configuration, title) {
     const style = createGeoStylerStyle({ ...configuration, labels: undefined });
-    const entries = style.rules.map((rule) => ({
-      name: rule.name,
-      ...restoreSymbolizer(rule.symbolizers[0]),
-    }));
+    this.appendStyle(style, title);
+  }
+
+  /**
+   * Replaces the legend with symbols read from the manually edited SLD.
+   * @param {Object} style Parsed GeoStyler style.
+   * @returns {void}
+   */
+  setStyle(style) {
+    this.content.replaceChildren();
+    try {
+      this.appendStyle(style);
+    } catch (error) {
+      this.content.textContent = error.message;
+    }
+  }
+
+  /**
+   * Renders graphic rules, leaving label-only rules out of the legend.
+   * @param {Object} style GeoStyler style.
+   * @param {string} [title] Translation key for a classification heading.
+   * @returns {void}
+   */
+  appendStyle(style, title) {
+    const entries = [];
+    for (const rule of style.rules) {
+      const symbolizer = rule.symbolizers.find((item) => item.kind !== "Text");
+      if (symbolizer) {
+        entries.push({ name: rule.name, ...restoreSymbolizer(symbolizer) });
+      }
+    }
     const maxSymbolSize = Math.max(1, ...entries.map((entry) => entry.symbol.maxSize));
     const group = document.createElement("div");
     if (title) {

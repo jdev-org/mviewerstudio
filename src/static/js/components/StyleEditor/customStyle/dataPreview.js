@@ -145,8 +145,13 @@ export default class DataPreview {
     this.styleRequest = request;
     try {
       // Passer par le même SLD que la sauvegarde pour prévisualiser les règles exportées.
-      const style = createGeoStylerStyle(this.options.getStyle());
-      const sld = await geoStylerToSld(style);
+      let sld;
+      if (this.options.getSld) {
+        sld = await this.options.getSld();
+      } else {
+        const style = createGeoStylerStyle(this.options.getStyle());
+        sld = await geoStylerToSld(style);
+      }
       if (this.styleRequest !== request) return;
       await this.mapPreview.setSld(sld);
       if (this.styleRequest === request && this.mapPreview.source.getFeatures().length) {
