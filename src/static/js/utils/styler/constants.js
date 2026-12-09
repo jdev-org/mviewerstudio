@@ -162,22 +162,22 @@ export const LABEL_SCALE_PRESETS = [
   {
     value: "regional",
     minZoom: 5,
-    maxZoom: 15,
+    maxZoom: 30,
   },
   {
     value: "departmental",
-    minZoom: 7,
-    maxZoom: 15,
+    minZoom: 9,
+    maxZoom: 30,
   },
   {
     value: "municipal",
     minZoom: 11,
-    maxZoom: 19,
+    maxZoom: 30,
   },
   {
     value: "street",
     minZoom: 16,
-    maxZoom: 19,
+    maxZoom: 30,
   },
 ];
 
