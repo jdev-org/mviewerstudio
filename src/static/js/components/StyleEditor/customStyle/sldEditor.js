@@ -2,6 +2,7 @@ import Accordion from "../../accordion/accordion.js";
 import XmlEditor from "../../xmlEditor/xmlEditor.js";
 import { SLD_EDITOR_DELAY } from "../constants.js";
 import { parseSld } from "../../../utils/styler/sldParser.js";
+import escapeHtml from "../../../utils/escapeHtml.js";
 
 /** Live SLD source editor, retaining unfinished input until it is corrected. */
 export default class SldEditor {
@@ -51,7 +52,10 @@ export default class SldEditor {
       this.xmlEditor.setValue(sld);
       this.status.textContent = "";
     } catch (error) {
-      if (revision === this.revision) this.status.textContent = error.message;
+      if (revision === this.revision) {
+        this.status.textContent = error.message;
+        alertCustom(escapeHtml(error.message), "danger");
+      }
     }
   }
 
