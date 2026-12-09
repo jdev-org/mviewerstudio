@@ -1,3 +1,5 @@
+import { RAMP_COLOR_SCALES } from "./constants.js";
+
 /**
  * This utils file is used to generate a color ramp based on a given color and number of classes.
  * Use chroma.js lib.
@@ -21,10 +23,11 @@ export const crandomColorBClass = (color, classes) => {
 
 /**
  * Return the built-in color scales available in the style editor.
+ * @param {string[]} [names] Restrict the choices to these palette names, in order.
  * @returns {Array<{label: string, value: string}>} Named palette options.
  */
-export const getColorRampScales = () => {
-  return Object.keys(globalThis.chroma.brewer).map((name) => ({
+export const getColorRampScales = (names = RAMP_COLOR_SCALES) => {
+  return names.map((name) => ({
     label: name,
     value: name,
   }));

@@ -49,6 +49,56 @@ export const DEFAULT_FILL = { color: "#9e5698", opacity: 1 };
 
 export const DEFAULT_COLOR_SCALE = "Purples";
 
+export const RAMP_COLOR_SCALES = [
+  "OrRd",
+  "PuBu",
+  "BuPu",
+  "Oranges",
+  "BuGn",
+  "YlOrBr",
+  "YlGn",
+  "Reds",
+  "RdPu",
+  "Greens",
+  "YlGnBu",
+  "Purples",
+  "GnBu",
+  "Greys",
+  "YlOrRd",
+  "PuRd",
+  "Blues",
+  "PuBuGn",
+  "Viridis",
+  "Spectral",
+  "RdYlGn",
+  "RdBu",
+  "PiYG",
+  "PRGn",
+  "RdYlBu",
+  "BrBG",
+  "RdGy",
+  "PuOr",
+  "Set2",
+  "Accent",
+  "Set1",
+  "Set3",
+  "Dark2",
+  "Paired",
+  "Pastel2",
+  "Pastel1",
+];
+
+export const CATEGORICAL_COLOR_SCALES = [
+  "Set2",
+  "Accent",
+  "Set1",
+  "Set3",
+  "Dark2",
+  "Paired",
+  "Pastel2",
+  "Pastel1",
+];
+
 export const DEFAULT_SIZE_COLOR = "#808080";
 
 export const DEFAULT_CLUSTER_DISTANCE = 5;
@@ -144,7 +194,7 @@ export const STYLE_DEFINITIONS = [
     geom: ["Point", "Polygon", "LineString"],
     maxClasses: MAX_STYLE_RULES,
     classification: CLASSIFICATION_KINDS.CATEGORICAL,
-    colorMode: COLOR_MODES.RANDOM,
+    colorMode: COLOR_MODES.RAMP,
   },
   {
     value: "cluster",

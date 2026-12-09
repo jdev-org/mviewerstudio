@@ -577,6 +577,14 @@ Rouvrir un style et traiter une erreur de chargement
 
 URL, backend et repli mviewer : :doc:`../doc_tech/styler`.
 
+Palettes de catégorisation
+-------------------------
+
+En mode « Catégorisation », la liste des palettes propose uniquement ``Set2``,
+``Accent``, ``Set1``, ``Set3``, ``Dark2``, ``Paired``, ``Pastel2`` et ``Pastel1``,
+avec un aperçu des couleurs. « Calculer » applique la palette choisie aux catégories.
+L’option d’inversion permet de renverser l’ordre des couleurs.
+
 Représentation cluster dans l’éditeur de style
 ----------------------------------------------
 

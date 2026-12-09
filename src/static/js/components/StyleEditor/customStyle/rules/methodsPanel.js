@@ -5,6 +5,8 @@ import {
 } from "../../formDefinitions.js";
 import {
   CLASSIFICATION_LIMITS,
+  CATEGORICAL_COLOR_SCALES,
+  RAMP_COLOR_SCALES,
   DEFAULT_COLOR_SCALE,
   DEFAULT_FILL,
   DEFAULT_CLUSTER_FILL,
@@ -77,7 +79,7 @@ export default class MethodsPanel {
         select.name = "field";
         select.required = true;
         this.setFields(this.fields);
-        if (this.styleProp.includes("randomColor")) {
+        if (this.type === "categorized") {
           const title = this.fieldSelect.element.querySelector("label");
           title.textContent =
             mviewer.tr("style_editor.classification.category_field") + " ";
@@ -241,12 +243,18 @@ export default class MethodsPanel {
       .replace("{max}", limits.max);
   }
 
-  /** @returns {HTMLElement} Liste de palettes et option d'inversion. */
+  /** @returns {HTMLElement} Palette selector and color reversal option. */
   renderPalette() {
-    if (!Object.hasOwn(globalThis.chroma.brewer, this.state.color)) {
+    let palettes = RAMP_COLOR_SCALES;
+    if (this.type === "categorized") {
+      palettes = CATEGORICAL_COLOR_SCALES;
+      if (!palettes.includes(this.state.color)) this.state.color = palettes[0];
+    } else if (!palettes.includes(this.state.color)) {
       this.state.color = DEFAULT_COLOR_SCALE;
+      if (!palettes.includes(this.state.color)) this.state.color = palettes[0];
     }
     this.paletteSelector = new PaletteSelector({
+      palettes,
       value: this.state.color,
       classes: this.state.classes,
       reverseColors: this.state.reverseColors,

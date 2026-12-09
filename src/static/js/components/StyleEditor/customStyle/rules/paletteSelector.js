@@ -8,13 +8,13 @@ let paletteSelectorId = 0;
 /** Liste de palettes avec aperçu des couleurs et navigation Bootstrap au clavier. */
 export default class PaletteSelector {
   /**
-   * @param {Object} options Palette sélectionnée et nombre de classes à prévisualiser.
+   * @param {Object} options Selected palette, preview count and optional allowed palette names.
    */
-  constructor({ value, classes, reverseColors = false }) {
+  constructor({ value, classes, reverseColors = false, palettes }) {
     this.value = value;
     this.classes = classes;
     this.reverseColors = reverseColors;
-    this.options = getColorRampScales();
+    this.options = getColorRampScales(palettes);
     this.element = document.createElement("div");
     this.element.className = "style-palette dropdown";
     paletteSelectorId += 1;

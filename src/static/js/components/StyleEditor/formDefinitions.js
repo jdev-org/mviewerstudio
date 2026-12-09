@@ -57,7 +57,7 @@ export const STYLE_TYPES = [
     value: "categorized",
     label: "style_editor.type.categorized",
     description: "style_editor.type.categorized.description",
-    styleProp: ["field", "randomColor"],
+    styleProp: ["field", "ramps"],
     img: "img/styler/style_categ.png",
   },
   {
