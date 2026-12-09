@@ -12,13 +12,18 @@ export const categorize = (data, field) => {
  * @param {string} field Numeric field to classify.
  * @param {number} classes Positive integer number of classes.
  * @returns {number[]} Sorted boundaries, or an empty array for invalid input.
+ * @throws {Error} If classes exceed the number of distinct numeric values.
  */
 export const jenks = (data, field, classes) => {
   if (!Number.isInteger(classes) || classes < 1) return [];
 
   const values = data.map((item) => item[field]).filter(Number.isFinite);
 
-  if (values.length === 0 || classes > values.length) return [];
+  if (values.length === 0) return [];
+
+  if (classes > new Set(values).size) {
+    throw new Error(mviewer.tr("style_editor.error.too_many_classes"));
+  }
 
   return globalThis.ss.jenks(values, classes);
 };
