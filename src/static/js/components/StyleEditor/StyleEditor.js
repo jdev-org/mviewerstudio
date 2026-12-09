@@ -183,29 +183,35 @@ styleEditor.prototype.updateLoadStatus = function () {
 };
 
 /**
- * Adapte le style à la géométrie identifiée par le WFS.
- * Réinitialise uniquement le style personnalisé CSV ; conserve les styles sélectionnés des autres couches.
- * @param {string} geometry Type de géométrie GML ou GeoJSON.
- * @returns {void} Reconstruit les panneaux lorsque la géométrie change.
+ * Updates the custom editor for the geometry identified by WFS.
+ * Rebuilds unsaved WMS forms and resets custom CSV styles, preserving saved WMS styles.
+ * @param {string} geometry GML or GeoJSON geometry type.
+ * @returns {void} Rebuilds panels when the detected geometry requires it.
  */
 styleEditor.prototype.setGeometry = function (geometry) {
   if (this.customStyle.supports && this.customStyle.supports.length) return;
   const styleGeometry = getStyleGeometry(geometry);
   if (!styleGeometry || styleGeometry === this.customStyle.geometry) return;
 
-  if (this.options.type !== "csv" || this.activeMode !== STYLE_MODES.CUSTOM) {
-    this.options.geometry = styleGeometry;
-    return;
-  }
-
-  this.styleLoadRequest = null;
-  this.loadingCustomStyle = false;
-  this.styleLoadError = null;
+  const resetCsvStyle =
+    this.options.type === "csv" && this.activeMode === STYLE_MODES.CUSTOM;
+  const updateWmsForm =
+    (!this.options.type || this.options.type === "wms") &&
+    !this.options.customStyle &&
+    !this.options.customsld &&
+    !this.loadingCustomStyle;
   this.options.geometry = styleGeometry;
-  this.options.customStyle = null;
-  this.options.geoStylerStyle = null;
-  this.options.customsld = false;
-  this.options.sld = null;
+  if (!resetCsvStyle && !updateWmsForm) return;
+
+  if (resetCsvStyle) {
+    this.styleLoadRequest = null;
+    this.loadingCustomStyle = false;
+    this.styleLoadError = null;
+    this.options.customStyle = null;
+    this.options.geoStylerStyle = null;
+    this.options.customsld = false;
+    this.options.sld = null;
+  }
   if (this.customStyle.preview) this.customStyle.preview.destroy();
   this.customStyle = new CustomStyle({ ...this.options, state: null });
   this.createLabels();

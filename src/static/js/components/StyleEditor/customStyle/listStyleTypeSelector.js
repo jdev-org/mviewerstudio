@@ -19,6 +19,7 @@ const ListStyleTypeSelector = function (geometry = "Point", supports = []) {
       return type.geom.includes(supportGeometry);
     }).map((type) => ({
       ...type,
+      img: type.img[supportGeometry],
       geometry: supportGeometry,
     }))
   );
