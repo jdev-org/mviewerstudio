@@ -53,8 +53,11 @@ export default class SldEditor {
       this.status.textContent = "";
     } catch (error) {
       if (revision === this.revision) {
+        // A single field interaction can emit both input and change events.
+        if (this.status.textContent !== error.message) {
+          alertCustom(escapeHtml(error.message), "danger");
+        }
         this.status.textContent = error.message;
-        alertCustom(escapeHtml(error.message), "danger");
       }
     }
   }

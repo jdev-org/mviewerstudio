@@ -15,7 +15,9 @@ export const createLabelRule = (labels) => {
   if (labels.radius === undefined && labels.strokeWidth !== undefined) {
     settings.radius = labels.strokeWidth;
   }
-  if (!settings.field) throw new Error("A label field is required.");
+  if (!settings.field) {
+    throw new Error(mviewer.tr("style_editor.error.label_field_required"));
+  }
   const preset = LABEL_SCALE_PRESETS.find((scale) => scale.value === settings.scale);
   let minZoom = settings.minZoom;
   let maxZoom = settings.maxZoom;
