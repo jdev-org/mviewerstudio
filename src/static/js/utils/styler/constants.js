@@ -80,7 +80,7 @@ export const DEFAULT_STROKE = {
 
 export const DEFAULT_SYMBOL = {
   minSize: 6,
-  maxSize: 24,
+  maxSize: 10,
   shape: "circle",
   externalGraphic: "",
 };
