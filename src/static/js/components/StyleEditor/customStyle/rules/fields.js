@@ -31,7 +31,7 @@ export function createField(definition, value) {
 
 /** Carte repliable de paramètres. Les valeurs sont lues après validation du formulaire. */
 export class FieldsPanel {
-  constructor(title, definitions, values) {
+  constructor(title, definitions, values, { expanded = true } = {}) {
     this.title = title;
 
     this.definitions = definitions;
@@ -40,7 +40,7 @@ export class FieldsPanel {
 
     this.panel = new Accordion({
       title: mviewer.tr(title),
-      expanded: true,
+      expanded,
       classes: "style-rule-fields",
     });
     this.element = this.panel.element;

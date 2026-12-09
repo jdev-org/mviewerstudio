@@ -672,6 +672,9 @@ et empêche la génération du SLD. Les requêtes expirent après 10 secondes.
 
 Dans « Personnalisation du style » → « Échelles de visibilité » :
 
+Le bloc se trouve à la fin de la modale et son accordéon est fermé par défaut.
+Cliquer sur son titre pour afficher les champs.
+
 * Saisir le dénominateur N de l’échelle 1:N ; laisser vide pour une borne sans limite.
 * Minimum inclus, maximum exclu et strictement supérieur au minimum.
 * Export : ``MinScaleDenominator`` / ``MaxScaleDenominator`` ; valeurs restaurées à la réouverture.

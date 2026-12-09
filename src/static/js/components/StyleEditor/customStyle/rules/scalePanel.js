@@ -8,7 +8,7 @@ export default class ScalePanel extends FieldsPanel {
    * @param {Object} [values={}] Inclusive minimum and exclusive maximum denominators.
    */
   constructor(values = {}) {
-    super("style_editor.section.scale", RULE_SCALE_FIELDS, values);
+    super("style_editor.section.scale", RULE_SCALE_FIELDS, values, { expanded: false });
   }
 
   /** @returns {HTMLElement} Scale fields and instructions for optional bounds. */
