@@ -1171,11 +1171,19 @@ var getConfig = () => {
   return conf;
 };
 
+let previewWindow = null;
+
 let previewAppsWithoutSave = (id, showPublish) => {
   if (config.relation && _conf.publish_url && showPublish) {
     const filePath = `${mv.getAuthentUserInfos("groupSlugName")}/${config.relation}`;
     const previewUrl = mv.produceUrl(filePath, true);
-    return window.open(previewUrl, "mvs_vizualize");
+    if (previewWindow && !previewWindow.closed) {
+      previewWindow.location.href = previewUrl;
+      previewWindow.focus();
+    } else {
+      previewWindow = window.open(previewUrl, "mvs_vizualize");
+    }
+    return previewWindow;
   }
   const confXml = getConfig();
   if (!confXml || (confXml && !mv.validateXML(confXml.join("")))) {
@@ -1194,10 +1202,13 @@ let previewAppsWithoutSave = (id, showPublish) => {
     .then((r) => (r.ok ? r.json() : Promise.reject(r)))
     .then((data) => {
       const url = mv.produceUrl(data.file, config.relation && config.showPublish);
-      const prevWindow = window.open(url, "mvs_vizualize");
-      if (prevWindow) {
-        prevWindow.focus();
-        prevWindow.location.reload();
+      if (previewWindow && !previewWindow.closed) {
+        previewWindow.location.href = url;
+      } else {
+        previewWindow = window.open(url, "mvs_vizualize");
+      }
+      if (previewWindow) {
+        previewWindow.focus();
       }
     })
     .catch((err) => alertCustom(mviewer.tr("msg.xml_doc_invalid"), "error"));
