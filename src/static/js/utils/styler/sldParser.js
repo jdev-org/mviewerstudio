@@ -1,13 +1,45 @@
 import { readPointStackerTransformation } from "./cluster.js";
-import { EXTERNAL_GRAPHIC_FORMATS } from "./constants.js";
+import { loadImageFormat } from "./imageFormat.js";
 
 /**
- * Creates the SLD parser with image format detection independent of URL parameters.
+ * Collects unique image URLs, including graphic fills and strokes.
+ * @param {Object} symbolizer GeoStyler symbolizer.
+ * @param {Set<string>} images Set updated with the referenced image URLs.
+ */
+function collectImageUrls(symbolizer, images) {
+  if (symbolizer.kind === "Icon" && typeof symbolizer.image === "string") {
+    images.add(symbolizer.image);
+  }
+  if (symbolizer.graphicFill) collectImageUrls(symbolizer.graphicFill, images);
+  if (symbolizer.graphicStroke) collectImageUrls(symbolizer.graphicStroke, images);
+}
+
+/**
+ * Creates the SLD parser with HTTP image validation and MIME type detection.
  * @param {Object} options GeoStyler SLD parser options, including sldVersion.
  * @returns {Object} Parser escaping XML values, preserving image URLs and filling recognized MIME types.
  */
 export function createSldParser(options) {
   class SldParser extends globalThis.GeoStylerSLDParser.SldStyleParser {
+    /**
+     * Resolves image formats before the synchronous XML serialization.
+     * @param {Object} style GeoStyler style, left unchanged.
+     * @returns {Promise<Object>} GeoStyler serialization result.
+     * @throws {Error} If an image format cannot be determined.
+     */
+    async writeStyle(style) {
+      const images = new Set();
+      for (const rule of style.rules) {
+        for (const symbolizer of rule.symbolizers) collectImageUrls(symbolizer, images);
+      }
+      this.imageFormats = new Map(
+        await Promise.all(
+          [...images].map(async (image) => [image, await loadImageFormat(image)])
+        )
+      );
+      return super.writeStyle(style);
+    }
+
     /**
      * Adds the image MIME type to the ExternalGraphic structure before serialization.
      * @param {string} image Image URL, optionally containing query parameters or a fragment.
@@ -15,10 +47,8 @@ export function createSldParser(options) {
      */
     getSldExternalResourceOnlineResource(image) {
       const resource = super.getSldExternalResourceOnlineResource(image);
-      const path = image.split(/[?#]/)[0];
-      const extension = path.split(".").pop().toLowerCase();
-      if (Object.hasOwn(EXTERNAL_GRAPHIC_FORMATS, extension)) {
-        const format = EXTERNAL_GRAPHIC_FORMATS[extension];
+      const format = this.imageFormats.get(image);
+      if (format) {
         const externalGraphic = this.getTagName("ExternalGraphic");
         const formatTag = this.getTagName("Format");
         resource[externalGraphic][1][formatTag] = [{ "#text": format }];

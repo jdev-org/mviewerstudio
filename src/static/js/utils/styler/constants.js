@@ -94,6 +94,8 @@ export const EXTERNAL_GRAPHIC_FORMATS = {
   webp: "image/webp",
 };
 
+export const EXTERNAL_GRAPHIC_REQUEST_TIMEOUT = 10000;
+
 // Stored sizes are diameters: default cluster radii range from 10 to 40 pixels.
 export const DEFAULT_CLUSTER_SYMBOL = { ...DEFAULT_SYMBOL, minSize: 20, maxSize: 80 };
 

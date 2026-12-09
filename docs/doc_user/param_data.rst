@@ -648,6 +648,17 @@ Dans ``app_conf.grist.grist_referentials`` :
 Le support sélectionné pilote l’aperçu, la préparation CSV/Grist et le nom de couche WMS dans le SLD.
 Configuration et exemples : :doc:`../doc_tech/styler`.
 
+Symboles externes
+~~~~~~~~~~~~~~~~~
+
+Le styler vérifie l’accessibilité de l’image et utilise le type de contenu HTTP
+pour renseigner ``ExternalGraphic/Format`` dans le SLD, y compris pour les URL sans extension.
+Formats acceptés : PNG, JPEG, GIF, SVG et WebP.
+
+Le serveur d’images doit autoriser les requêtes CORS depuis mviewerstudio.
+Une image indisponible, un format non pris en charge ou un accès bloqué affiche une erreur
+et empêche la génération du SLD. Les requêtes expirent après 10 secondes.
+
 Échelles de visibilité par règle
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
