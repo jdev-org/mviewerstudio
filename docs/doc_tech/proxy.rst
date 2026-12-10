@@ -160,30 +160,7 @@ Indiquez les domaines séparés par des virgules, avec le port si l'URL distante
 
     export MVIEWERSTUDIO_PROXY_WHITE_LIST=geobretagne.fr,ows.region-bretagne.fr
 
-Cette liste concerne le proxy général et la vérification des symboles externes du styler ; le proxy Grist utilise sa propre cible ``GRIST_API_URL`` et ses origines ``GRIST_CORS_ORIGINS``.
-
-Vérification des symboles externes
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-Le styler appelle ``/<préfixe>/api/styles/image/check?url=...``. Le backend
-effectue un GET de l’image en utilisant le proxy réseau sortant, vérifie le
-statut HTTP et le type MIME, puis lit le début du contenu sans conserver l’image.
-Chaque hôte de redirection doit également être autorisé dans
-``MVIEWERSTUDIO_PROXY_WHITE_LIST``. Les cookies et en-têtes d’authentification
-du navigateur ne sont pas transmis au serveur d’images.
-
-Pour une image sur ``static.wikia.nocookie.net``, ajoutez ce domaine à la liste
-existante des hôtes autorisés, puis redémarrez le backend. Le proxy réseau doit
-également autoriser ce domaine. Cette liste applicative ne remplace pas ses règles.
-
-La réponse contient ``format`` en cas de succès, ou ``error`` (``access``,
-``unavailable``, ``format``) en cas d’échec. Un refus HTTP distant est renvoyé
-avec un statut API 502 et le code HTTP distant dans ``status``.
-
-Le contrôle reflète l’accès de GeoServer si les deux serveurs suivent les mêmes
-règles de proxy. Le décodage de l’image et les autorisations « URL Checks » de
-GeoServer restent à vérifier par un rendu WMS.
-
+Cette liste concerne le proxy général ; le proxy Grist utilise sa propre cible ``GRIST_API_URL`` et ses origines ``GRIST_CORS_ORIGINS``.
 
 Proxy réseau sortant du backend
 -------------------------------

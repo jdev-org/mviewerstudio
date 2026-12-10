@@ -659,27 +659,13 @@ Configuration et exemples : :doc:`../doc_tech/styler`.
 Symboles externes
 ~~~~~~~~~~~~~~~~~
 
-Pour les couches WMS uniquement, le styler fait vérifier l’accessibilité de l’image
-par le backend mviewerstudio et utilise le type de contenu HTTP
-pour renseigner ``ExternalGraphic/Format`` dans le SLD, y compris pour les URL sans extension.
-Formats acceptés : PNG, JPEG, GIF, SVG et WebP.
-Les couches CSV/Grist conservent l’URL de l’image sans contrôle réseau par le styler.
+L’URL de l’image est conservée dans le SLD sans vérification réseau préalable,
+quelle que soit la source de données. Le format est déduit de l’extension de l’URL
+lorsqu’elle est reconnue : PNG, JPEG, GIF, SVG ou WebP.
 
-Le backend effectue un appel GET avec sa configuration réseau sortante
-(``HTTP_PROXY``, ``HTTPS_PROXY``, ``NO_PROXY``). Le domaine de l’image et ceux des
-éventuelles redirections doivent figurer dans ``MVIEWERSTUDIO_PROXY_WHITE_LIST``.
-Voir :doc:`../doc_tech/proxy`.
-
-Ce contrôle permet de détecter les refus du proxy lorsque les serveurs mviewerstudio
-et GeoServer suivent les mêmes règles réseau. Il ne valide pas le décodage de
-l’image ni les règles « URL Checks » propres à GeoServer. L’URL d’origine reste
-inscrite dans le SLD ; GeoServer doit pouvoir la télécharger lui-même.
-
-Une image indisponible, un format non pris en charge ou un accès bloqué affiche un toast d’erreur
-et empêche la sauvegarde du SLD. L’URL saisie est conservée.
-L’aperçu WMS utilise le rendu du serveur cartographique, sans remplacer les images.
-Le délai d’attente réseau du backend est de 10 secondes
-par appel ; le navigateur interrompt également son attente après 10 secondes.
+La génération et la sauvegarde du SLD ne sont pas bloquées si l’image est inaccessible
+ou si son format ne peut pas être déduit de l’URL.
+L’aperçu WMS utilise le rendu du serveur cartographique, qui charge lui-même l’image.
 
 Échelles de visibilité par règle
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
