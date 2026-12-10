@@ -37,7 +37,6 @@ from urllib.parse import urlparse
 import requests
 from .utils.git_utils import Git_manager
 from .utils.grist_join import join_rows_with_referential, get_referential_preview
-from .utils.external_graphic import check_external_graphic
 from datetime import datetime
 
 from werkzeug.exceptions import BadRequest, MethodNotAllowed, Conflict, Unauthorized, NotFound
@@ -648,18 +647,6 @@ def create_app_version(id) -> Response:
     git = Git_manager(workspace)
     git.create_version(config["description"])
     return jsonify({"success": True, "message": "New version created !"}), 200
-
-
-@basic_store.route("/api/styles/image/check", methods=["GET"])
-def check_style_image() -> Response:
-    """Check external symbol access through the backend's outgoing proxy."""
-    url = request.args.get("url")
-    if not url:
-        return jsonify(error="access"), 400
-    result, status = check_external_graphic(url, current_app.config["PROXY_WHITE_LIST"])
-    response = jsonify(result)
-    response.headers["Cache-Control"] = "no-store"
-    return response, status
 
 
 @basic_store.route("/api/style", methods=["POST"])
