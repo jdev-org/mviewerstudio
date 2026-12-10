@@ -11,7 +11,7 @@ import {
 } from "../../../utils/styler/style.js";
 import { getPreviewFeatures } from "./previewFeatures.js";
 
-/** Carte des données de la couche active, sans requête supplémentaire pour les CSV. */
+/** Preview the active WMS or vector data without reloading CSV rows. */
 export default class DataPreview {
   /** @param {Object} options Options de la couche éditée, dont layerId et url. */
   constructor(options) {
@@ -56,6 +56,10 @@ export default class DataPreview {
     this.dataRequest = request;
     let support;
     if (this.options.getSupport) support = this.options.getSupport();
+    if (layer.type === "wms") {
+      this.setWmsLayer(layer, support);
+      return;
+    }
     if (support) {
       if (layer.type !== "csv") {
         // Le support courant est déjà chargé : garder ses géométries et leur projection sans rappeler le WFS.
@@ -95,6 +99,47 @@ export default class DataPreview {
       }
     }
     this.setFeatures(layer, getPreviewFeatures(layer, DATA_PREVIEW_LIMIT));
+  }
+
+  /**
+   * Preview the selected WMS support with server-side SLD rendering.
+   * Cached geometries are used only to frame the map, without another WFS request.
+   * @param {Object} layer WMS connection and cached extent data.
+   * @param {Object} [support] Selected representation support.
+   * @returns {void}
+   */
+  setWmsLayer(layer, support) {
+    let name = layer.id;
+    if (support) name = support.layerName;
+    let bbox = layer.bbox;
+    let bboxProjection = layer.bboxProjection;
+    if (!bbox) {
+      const features = getPreviewFeatures(layer, DATA_PREVIEW_LIMIT);
+      const source = new ol.source.Vector({
+        features: new ol.format.GeoJSON().readFeatures(
+          { type: "FeatureCollection", features },
+          {
+            dataProjection: layer.featuresProjection || layer.srs || "EPSG:4326",
+            featureProjection: MAP_DEFAULTS.projection,
+          }
+        ),
+      });
+      const extent = source.getExtent();
+      if (extent.every(Number.isFinite) && !ol.extent.isEmpty(extent)) {
+        bbox = extent;
+        bboxProjection = MAP_DEFAULTS.projection;
+      }
+    }
+    this.status.textContent = "";
+    this.mapPreview.setLayer({ url: layer.url, name, bbox, bboxProjection });
+    this.mapPreview.map
+      .getLayers()
+      .insertAt(0, new ol.layer.Tile({ source: new ol.source.OSM() }));
+    if (!bbox && typeof _conf !== "undefined" && _conf.map) {
+      this.mapPreview.map.getView().setCenter(_conf.map.center);
+      this.mapPreview.map.getView().setZoom(_conf.map.zoom);
+    }
+    this.refreshStyle();
   }
 
   /**
@@ -154,7 +199,9 @@ export default class DataPreview {
       }
       if (this.styleRequest !== request) return;
       await this.mapPreview.setSld(sld);
-      if (this.styleRequest === request && this.mapPreview.source.getFeatures().length) {
+      if (this.styleRequest !== request) return;
+      const source = this.mapPreview.source;
+      if (typeof source.updateParams === "function" || source.getFeatures().length) {
         this.status.textContent = "";
       }
     } catch (error) {

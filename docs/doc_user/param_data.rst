@@ -659,13 +659,25 @@ Configuration et exemples : :doc:`../doc_tech/styler`.
 Symboles externes
 ~~~~~~~~~~~~~~~~~
 
-Le styler vérifie l’accessibilité de l’image et utilise le type de contenu HTTP
+Le styler fait vérifier l’accessibilité de l’image par le backend mviewerstudio et utilise le type de contenu HTTP
 pour renseigner ``ExternalGraphic/Format`` dans le SLD, y compris pour les URL sans extension.
 Formats acceptés : PNG, JPEG, GIF, SVG et WebP.
 
-Le serveur d’images doit autoriser les requêtes CORS depuis mviewerstudio.
-Une image indisponible, un format non pris en charge ou un accès bloqué affiche une erreur
-et empêche la génération du SLD. Les requêtes expirent après 10 secondes.
+Le backend effectue un appel GET avec sa configuration réseau sortante
+(``HTTP_PROXY``, ``HTTPS_PROXY``, ``NO_PROXY``). Le domaine de l’image et ceux des
+éventuelles redirections doivent figurer dans ``MVIEWERSTUDIO_PROXY_WHITE_LIST``.
+Voir :doc:`../doc_tech/proxy`.
+
+Ce contrôle permet de détecter les refus du proxy lorsque les serveurs mviewerstudio
+et GeoServer suivent les mêmes règles réseau. Il ne valide pas le décodage de
+l’image ni les règles « URL Checks » propres à GeoServer. L’URL d’origine reste
+inscrite dans le SLD ; GeoServer doit pouvoir la télécharger lui-même.
+
+Une image indisponible, un format non pris en charge ou un accès bloqué affiche un toast d’erreur
+et empêche la sauvegarde du SLD. L’URL saisie est conservée.
+L’aperçu WMS utilise le rendu du serveur cartographique, sans remplacer les images.
+Le délai d’attente réseau du backend est de 10 secondes
+par appel ; le navigateur interrompt également son attente après 10 secondes.
 
 Échelles de visibilité par règle
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

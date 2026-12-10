@@ -132,6 +132,12 @@ La projection appliquée est celle du référentiel (``srs``).
 Prévisualisation
 ----------------
 
+* Les couches WMS sont affichées directement par le service WMS avec le SLD courant
+  transmis dans ``SLD_BODY``, sans sauvegarde préalable. Le support sélectionné
+  détermine ``LAYERS`` ; le SLD manuel conserve ses options serveur.
+* Le cadrage WMS utilise les géométries déjà en cache si disponibles, sinon la vue
+  configurée de la carte. Aucun chargement WFS supplémentaire pour cet aperçu.
+* Les CSV/Grist conservent le rendu vectoriel local sur un échantillon de données.
 * Frontend : ``DATA_PREVIEW_LIMIT = 100`` dans ``js/components/StyleEditor/constants.js`` ; échantillon de la carte et ``MAXFEATURES`` du WFS ``GetFeature``.
 * Backend : ``REFERENTIAL_PREVIEW_LIMIT = 100`` dans ``utils/grist_join.py`` ; limite des valeurs de jointure de ``api/grist/refgeo/preview``.
 * Maintenir les deux limites cohérentes ; le nombre de résultats d’interrogation de l’application publiée reste indépendant.
@@ -189,5 +195,6 @@ Il partage le composant ``js/components/xmlEditor/xmlEditor.js`` avec la fenêtr
   et remplace les modifications manuelles. Désactiver le mode avancé masque seulement
   l’éditeur ; le code saisi reste utilisé pour l’aperçu et la sauvegarde.
 
+L’aperçu WMS applique directement le SLD sur le serveur cartographique.
 L’aperçu vectoriel utilise les fonctionnalités SLD prises en charge par le moteur de
 prévisualisation ; les options propres à GeoServer sont conservées dans le fichier publié.

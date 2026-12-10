@@ -4,41 +4,39 @@ import {
 } from "./constants.js";
 
 /**
- * Validates an image URL and reads its MIME type without downloading the body.
- * Cross-origin servers must allow CORS, even when the URL has a known extension.
+ * Checks image access and MIME type through the backend's outgoing proxy.
  * @param {string} image Image URL.
- * @returns {Promise<string>} Supported image MIME type reported by the server.
+ * @returns {Promise<string>} Supported image MIME type reported by the backend.
  * @throws {Error} If the image is unavailable or its MIME type is unsupported.
  */
 export async function loadImageFormat(image) {
   let response;
+  let result;
   try {
-    const options = {
-      method: "HEAD",
-      credentials: "omit",
+    const url = new URL(image, globalThis.location.href);
+    const params = new URLSearchParams({ url: url.href });
+    response = await fetch(`api/styles/image/check?${params}`, {
       signal: AbortSignal.timeout(EXTERNAL_GRAPHIC_REQUEST_TIMEOUT),
-    };
-    response = await fetch(image, options);
-    // Some download endpoints only support GET; stop the body once headers arrive.
-    if (response.status === 405 || response.status === 501) {
-      response = await fetch(image, { ...options, method: "GET" });
-      if (response.body) await response.body.cancel();
+    });
+    result = await response.json();
+    if (!result || typeof result !== "object") {
+      throw new Error("Invalid image validation response.");
     }
   } catch {
-    // Browsers cannot distinguish a CORS rejection from other network failures.
     throw new Error(
       mviewer.tr("style_editor.error.external_graphic_access").replace("{url}", image)
     );
   }
   if (!response.ok) {
+    let error = "access";
+    if (result.error === "unavailable" || result.error === "format") {
+      error = result.error;
+    }
     throw new Error(
-      mviewer
-        .tr("style_editor.error.external_graphic_unavailable")
-        .replace("{url}", image)
+      mviewer.tr(`style_editor.error.external_graphic_${error}`).replace("{url}", image)
     );
   }
-  const contentType = response.headers.get("Content-Type") || "";
-  const format = contentType.split(";")[0].trim().toLowerCase();
+  const format = result.format;
   if (!Object.values(EXTERNAL_GRAPHIC_FORMATS).includes(format)) {
     throw new Error(
       mviewer.tr("style_editor.error.external_graphic_format").replace("{url}", image)
