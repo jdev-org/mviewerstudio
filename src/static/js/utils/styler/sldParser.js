@@ -17,9 +17,11 @@ function collectImageUrls(symbolizer, images) {
 /**
  * Creates the SLD parser with HTTP image validation and MIME type detection.
  * @param {Object} options GeoStyler SLD parser options, including sldVersion.
+ * @param {boolean} [options.validateImages=false] Check external images for WMS rendering.
  * @returns {Object} Parser escaping XML values, preserving image URLs and filling recognized MIME types.
  */
 export function createSldParser(options) {
+  const { validateImages = false, ...parserOptions } = options;
   class SldParser extends globalThis.GeoStylerSLDParser.SldStyleParser {
     /**
      * Resolves image formats before the synchronous XML serialization.
@@ -28,6 +30,8 @@ export function createSldParser(options) {
      * @throws {Error} If an image format cannot be determined.
      */
     async writeStyle(style) {
+      this.imageFormats = new Map();
+      if (!validateImages) return super.writeStyle(style);
       const images = new Set();
       for (const rule of style.rules) {
         for (const symbolizer of rule.symbolizers) collectImageUrls(symbolizer, images);
@@ -57,7 +61,7 @@ export function createSldParser(options) {
     }
   }
   return new SldParser({
-    ...options,
+    ...parserOptions,
     builderOptions: {
       ...options.builderOptions,
       // Escape URL parameters during serialization, exactly once.

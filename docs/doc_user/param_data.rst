@@ -659,9 +659,11 @@ Configuration et exemples : :doc:`../doc_tech/styler`.
 Symboles externes
 ~~~~~~~~~~~~~~~~~
 
-Le styler fait vérifier l’accessibilité de l’image par le backend mviewerstudio et utilise le type de contenu HTTP
+Pour les couches WMS uniquement, le styler fait vérifier l’accessibilité de l’image
+par le backend mviewerstudio et utilise le type de contenu HTTP
 pour renseigner ``ExternalGraphic/Format`` dans le SLD, y compris pour les URL sans extension.
 Formats acceptés : PNG, JPEG, GIF, SVG et WebP.
+Les couches CSV/Grist conservent l’URL de l’image sans contrôle réseau par le styler.
 
 Le backend effectue un appel GET avec sa configuration réseau sortante
 (``HTTP_PROXY``, ``HTTPS_PROXY``, ``NO_PROXY``). Le domaine de l’image et ceux des

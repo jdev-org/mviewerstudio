@@ -208,7 +208,10 @@ CustomStyle.prototype.save = async function (
     geoStylerStyle.studioConfiguration = structuredClone(configuration);
   } else {
     geoStylerStyle = createGeoStylerStyle(configuration, name);
-    sldContent = await geoStylerToSld(geoStylerStyle, { layerName });
+    sldContent = await geoStylerToSld(geoStylerStyle, {
+      layerName,
+      validateImages: this.options.type === "wms",
+    });
   }
   const sld = await sendSldFile(mapId, styleId, sldContent);
   const json = await sendJsonStyleStyle(mapId, styleId, geoStylerStyle);
@@ -295,7 +298,11 @@ CustomStyle.prototype.generateSld = function () {
   const support = this.supports.find((item) => item.geometry === this.geometry);
   let layerName = this.options.id;
   if (support && this.options.type === "wms") layerName = support.layerName;
-  return geoStylerToSld(style, { layerName, builderOptions: { format: true } });
+  return geoStylerToSld(style, {
+    layerName,
+    validateImages: this.options.type === "wms",
+    builderOptions: { format: true },
+  });
 };
 
 /** @returns {Promise<string>} Validated manual source or the latest generated SLD. */

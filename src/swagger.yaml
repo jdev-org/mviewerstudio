@@ -355,6 +355,38 @@ paths:
         '400':
           $ref: '#/components/responses/BadRequest'
 
+  /api/styles/image/check:
+    get:
+      tags: [Files]
+      summary: Check external symbol access from the backend
+      description: Streams the beginning of an image using the outgoing proxy environment. The image host and all redirect hosts must be in PROXY_WHITE_LIST. Does not decode the image or forward browser credentials.
+      parameters:
+        - in: query
+          name: url
+          required: true
+          schema:
+            type: string
+            format: uri
+      responses:
+        '200':
+          description: Supported image accessible from the backend
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  format:
+                    type: string
+                    example: image/png
+        '400':
+          description: Missing image URL
+        '403':
+          description: URL scheme, credentials or host not allowed
+        '422':
+          description: Unsupported or missing image MIME type
+        '502':
+          description: Network failure, upstream HTTP error, empty image or invalid redirects. JSON error contains access or unavailable; status contains the upstream HTTP status when available.
+
   /api/style:
     post:
       tags: [Files]
