@@ -281,7 +281,6 @@ export const createGeoStylerStyle = (configuration, name = "") => {
  * @param {Object} style GeoStyler style containing name and rules.
  * @param {Object} [options={}] SldStyleParser options, including sldVersion.
  * @param {string} [options.layerName] Technical WMS name for NamedLayer/Name.
- * @param {boolean} [options.validateImages=false] Validate external image URLs for WMS layers.
  * @returns {Promise<string>} SLD document referencing its official schema.
  * @throws {Error} If the parser is unavailable or serialization fails.
  */

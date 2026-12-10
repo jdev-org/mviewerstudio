@@ -35,7 +35,9 @@ const styleEditor = function (options = {}) {
   this.legendSelector = new LegendSelector();
   this.layerId = options.layerId || null;
   this.element.addEventListener("calculate", (event) => this.calculate(event));
-  const refreshPreviewStyle = () => {
+  const refreshPreviewStyle = (event) => {
+    // Custom rule changes are handled by their owning component, including dialog saves.
+    if (this.customStyle.element.contains(event.target)) return;
     if (this.customStyle.sldEditor) this.customStyle.sldEditor.refresh();
     if (this.customStyle.preview) this.customStyle.preview.refreshStyle();
   };

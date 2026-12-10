@@ -59,7 +59,11 @@ const CustomStyle = function (options = {}) {
   this.element = this.card.element;
   this.legendPreview = new LegendPreview(() => this.getValue());
   for (const eventName of ["input", "change", "update"]) {
-    this.element.addEventListener(eventName, () => this.legendPreview.update());
+    this.element.addEventListener(eventName, () => {
+      this.legendPreview.update();
+      if (this.sldEditor) this.sldEditor.refresh();
+      if (this.preview) this.preview.refreshStyle();
+    });
   }
   this.styleTypeSelector = new ListStyleTypeSelector(this.geometry, this.supports);
   if (
@@ -208,10 +212,7 @@ CustomStyle.prototype.save = async function (
     geoStylerStyle.studioConfiguration = structuredClone(configuration);
   } else {
     geoStylerStyle = createGeoStylerStyle(configuration, name);
-    sldContent = await geoStylerToSld(geoStylerStyle, {
-      layerName,
-      validateImages: this.options.type === "wms",
-    });
+    sldContent = await geoStylerToSld(geoStylerStyle, { layerName });
   }
   const sld = await sendSldFile(mapId, styleId, sldContent);
   const json = await sendJsonStyleStyle(mapId, styleId, geoStylerStyle);
@@ -300,7 +301,6 @@ CustomStyle.prototype.generateSld = function () {
   if (support && this.options.type === "wms") layerName = support.layerName;
   return geoStylerToSld(style, {
     layerName,
-    validateImages: this.options.type === "wms",
     builderOptions: { format: true },
   });
 };

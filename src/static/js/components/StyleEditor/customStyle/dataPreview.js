@@ -195,9 +195,7 @@ export default class DataPreview {
         sld = await this.options.getSld();
       } else {
         const style = createGeoStylerStyle(this.options.getStyle());
-        sld = await geoStylerToSld(style, {
-          validateImages: this.options.type === "wms",
-        });
+        sld = await geoStylerToSld(style);
       }
       if (this.styleRequest !== request) return;
       await this.mapPreview.setSld(sld);
