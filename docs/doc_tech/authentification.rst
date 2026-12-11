@@ -10,6 +10,38 @@ Cette page décrit la configuration de l'authentification du backend Python, ind
 
 Pour les principes du protocole, consultez :ref:`what_is_oauth2`. Pour une connexion directe à GeoNode, consultez :ref:`how_to_geonode`. Le guide :ref:`how_to_keycloak` détaille la configuration du client Keycloak et les exemples de déploiement.
 
+mviewerstudio public
+*************************************************
+
+Le mode public permet d'utiliser Studio sans authentification. Mais ce mode est fortement déconseillé !
+Nous conseillons d'utiliser ce mode uniquement pour des essais locaux ou des démonstrations isolées, sans données sensibles, avec un accès réseau restreint.
+
+Pour l'activer explicitement, transmettez la variable suivante au processus Python ou au conteneur :
+
+.. code-block:: sh
+
+    export MVIEWERSTUDIO_AUTH_MODE=public
+
+Avec Docker Compose, ajoutez ``MVIEWERSTUDIO_AUTH_MODE=public`` dans la section ``environment`` du service Studio, puis recréez le conteneur. Pour une installation manuelle, redémarrez le service après modification de son environnement. Si un reverse-proxy impose une authentification en amont, sa configuration doit également autoriser l'accès anonyme pour rendre Studio public.
+
+Tous les visiteurs utilisent alors le même compte ``anonymous`` et l'organisation définie par ``DEFAULT_ORG`` (``public`` par défaut). Les paramètres Authlib ne sont pas nécessaires dans ce mode. Définir explicitement ``MVIEWERSTUDIO_AUTH_MODE=public`` évite de dépendre de la détection automatique du mode d'authentification.
+
+.. warning::
+
+   **L'utilisation de Studio sans authentification est fortement déconseillée, en particulier sur Internet ou en production.** Toute personne pouvant joindre l'instance peut accéder à l'éditeur et aux API sans se connecter. Cela présente plusieurs risques :
+
+   - **Perte ou altération des projets** : les visiteurs partagent le même compte et la même organisation. Un visiteur peut modifier ou supprimer les projets d'un autre, volontairement ou par erreur.
+   - **Publication non maîtrisée** : un visiteur peut publier des contenus ou modifier les configurations de cartes accessibles au public, sans validation de son identité.
+   - **Exposition des brouillons** : les projets de l'organisation commune sont accessibles aux autres visiteurs, même s'ils ne sont pas encore publiés. Ils ne doivent donc contenir aucune information confidentielle.
+   - **Absence de traçabilité individuelle** : les actions sont réalisées sous le compte ``anonymous`` ; il n'est pas possible d'en identifier l'auteur à partir du compte Studio ni de retirer l'accès à une seule personne.
+   - **Usages malveillants** : une personne peut exploiter l'accès libre pour dégrader volontairement les projets, diffuser des contenus indésirables ou automatiser des actions nuisibles, sans disposer d'un compte personnel.
+   - **Saturation de l'espace disque** : la création massive de projets et les enregistrements répétés peuvent remplir le stockage et empêcher l'enregistrement ou la publication des cartes. Si le disque est partagé, d'autres services peuvent également être affectés.
+   - **Dégradation des performances** : des appels nombreux ou simultanés aux API peuvent monopoliser le processeur, la mémoire et les accès disque, ralentir Studio pour tous les utilisateurs, voire rendre le service indisponible.
+
+   Réservez ce mode à des essais locaux ou à des démonstrations isolées, sans données sensibles. **À minima, protégez l'accès par un pare-feu limitant les adresses IP autorisées ou par une authentification HTTP sous Apache via un fichier ``.htaccess``** (avec HTTPS et la prise en charge des règles ``.htaccess`` activée). Cette protection doit couvrir l'ensemble de Studio, y compris les API ; le backend ne doit pas rester directement accessible en contournant Apache.
+
+   Pour un déploiement partagé ou exposé sur Internet, privilégiez l'authentification avec Authlib ou un reverse-proxy comme décrit ci-dessous, afin de disposer d'identités individuelles.
+
 Connexion directe à Keycloak avec Authlib
 *************************************************
 
