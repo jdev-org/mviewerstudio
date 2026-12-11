@@ -6,16 +6,16 @@
 Configurer mviewerstudio avec Keycloak
 ############################################
 
-Ce guide décrit la connexion OIDC directe à Keycloak avec Authlib, sans oauth2-proxy. Pour comparer ce fonctionnement avec l'authentification par reverse-proxy, consultez :ref:`authentification`.
+Cette version introduit la possibilité de connecter mviewerstudio directement à Keycloak. Ce guide décrit la mise en place de cette connexion OIDC avec Authlib, sans oauth2-proxy. Pour comparer ce fonctionnement avec l'authentification par reverse-proxy, consultez :ref:`authentification`.
 
 Prérequis
 *****************
 
-- Un realm Keycloak accessible depuis le navigateur et le conteneur ou processus Studio.
-- Une URL publique HTTPS pour Studio et un reverse-proxy transmettant le domaine et le protocole publics.
-- Un client OpenID Connect dédié à Studio, avec son identifiant et son secret.
+- Un realm Keycloak accessible depuis le navigateur et le conteneur ou processus mviewerstudio.
+- Une URL publique HTTPS pour mviewerstudio et un reverse-proxy transmettant le domaine et le protocole publics.
+- Un client OpenID Connect dédié à mviewerstudio, avec son identifiant et son secret.
 
-Les exemples utilisent ``https://sso.example.org/realms/mon-realm`` comme issuer et ``https://studio.example.org/mviewerstudio/`` comme URL publique de Studio. Adaptez les domaines, le realm et le préfixe à votre installation.
+Les exemples utilisent ``https://sso.example.org/realms/mon-realm`` comme issuer et ``https://studio.example.org/mviewerstudio/`` comme URL publique de mviewerstudio. Adaptez les domaines, le realm et le préfixe à votre installation.
 
 Configurer le client Keycloak
 ************************************
@@ -30,7 +30,7 @@ Dans le realm choisi, créez un client OpenID Connect et configurez les paramèt
 
 Récupérez le secret du client dans Keycloak pour renseigner ``MVIEWERSTUDIO_AUTHLIB_CLIENT_SECRET``. Le callback de connexion et l'URL de retour après déconnexion ont des fonctions différentes et doivent être déclarés dans leurs listes respectives.
 
-Configurer Studio
+Configurer mviewerstudio
 *************************
 
 Transmettez les variables suivantes au backend :
@@ -46,9 +46,9 @@ Transmettez les variables suivantes au backend :
     export OIDC_POST_LOGOUT_REDIRECT_URI=https://studio.example.org/mviewer/
     export SECRET_KEY=remplacer-par-une-cle-aleatoire-longue-et-stable
 
-``MVIEWERSTUDIO_AUTH_MODE=authlib`` sélectionne explicitement la connexion directe. ``MVIEWERSTUDIO_AUTH_TYPE=keycloak`` correspond au mode proxy historique et ne doit pas remplacer ce réglage.
+``MVIEWERSTUDIO_AUTH_MODE=authlib`` sélectionne explicitement la connexion directe. ``MVIEWERSTUDIO_AUTH_TYPE=keycloak`` correspond à une connexion via un proxy d'authentification et ne doit pas remplacer ce réglage.
 
-L'issuer est l'URL du realm, sans le suffixe de l'endpoint d'autorisation ou de déconnexion. Studio en déduit ``<issuer>/.well-known/openid-configuration``. Si nécessaire, ``MVIEWERSTUDIO_AUTHLIB_METADATA_URL`` permet de définir explicitement l'URL du document de découverte.
+L'issuer est l'URL du realm, sans le suffixe de l'endpoint d'autorisation ou de déconnexion. mviewerstudio en déduit ``<issuer>/.well-known/openid-configuration``. Si nécessaire, ``MVIEWERSTUDIO_AUTHLIB_METADATA_URL`` permet de définir explicitement l'URL du document de découverte.
 
 La clé ``SECRET_KEY`` signe les sessions et doit rester stable entre les redémarrages. Les chemins de stockage, de publication et ``DEFAULT_ORG`` sont à configurer séparément selon votre déploiement.
 
@@ -79,7 +79,7 @@ Le fichier ``.env`` sert à l'interpolation Compose ; les variables doivent auss
 Groupes, rôles et organisation
 *************************************
 
-Par défaut, tout utilisateur authentifié peut accéder à Studio. Pour restreindre cet accès, exposez les groupes ou rôles nécessaires dans les claims retournés à Studio, puis renseignez ``MVIEWERSTUDIO_AUTHLIB_ALLOWED_GROUPS`` :
+Par défaut, tout utilisateur authentifié peut accéder à mviewerstudio. Pour restreindre cet accès, exposez les groupes ou rôles nécessaires dans les claims retournés à mviewerstudio, puis renseignez ``MVIEWERSTUDIO_AUTHLIB_ALLOWED_GROUPS`` :
 
 .. code-block:: sh
 
@@ -94,26 +94,26 @@ Les valeurs autorisées sont séparées par des virgules ou des points-virgules.
 
     export MVIEWERSTUDIO_AUTHLIB_CLAIMS_MAPPING='{"roles":"realm_access.roles","organization":"organization"}'
 
-Adaptez ce mapping aux claims réellement émis par votre client Keycloak. Sans organisation dans les claims, Studio utilise ``DEFAULT_ORG``. Reconnectez-vous après modification pour renouveler les claims de la session.
+Adaptez ce mapping aux claims réellement émis par votre client Keycloak. Sans organisation dans les claims, mviewerstudio utilise ``DEFAULT_ORG``. Reconnectez-vous après modification pour renouveler les claims de la session.
 
 Connexion et déconnexion
 ********************************
 
-Un visiteur non connecté qui ouvre Studio est dirigé vers ``/mviewerstudio/auth/login``, puis vers Keycloak. Après connexion, Keycloak revient sur ``/mviewerstudio/auth/callback`` et Studio ouvre la page demandée. Les API renvoient un statut ``401`` avec ``login_url`` lorsque la session n'est pas authentifiée.
+Un visiteur non connecté qui ouvre mviewerstudio est dirigé vers ``/mviewerstudio/auth/login``, puis vers Keycloak. Après connexion, Keycloak revient sur ``/mviewerstudio/auth/callback`` et mviewerstudio ouvre la page demandée. Les API renvoient un statut ``401`` avec ``login_url`` lorsque la session n'est pas authentifiée.
 
-Le menu de déconnexion appelle ``/mviewerstudio/logout`` ; ``/mviewerstudio/api/logout`` est également disponible. Studio construit l'URL de déconnexion du fournisseur, efface ses jetons et claims locaux, puis redirige le navigateur vers Keycloak.
+Le menu de déconnexion appelle ``/mviewerstudio/logout`` ; ``/mviewerstudio/api/logout`` est également disponible. mviewerstudio construit l'URL de déconnexion du fournisseur, efface ses jetons et claims locaux, puis redirige le navigateur vers Keycloak.
 
-- ``OIDC_END_SESSION_ENDPOINT`` remplace l'endpoint de déconnexion du fournisseur. Si vide, Studio utilise ``end_session_endpoint`` dans la découverte OIDC, normalement ``<issuer>/protocol/openid-connect/logout`` avec Keycloak.
-- ``OIDC_POST_LOGOUT_REDIRECT_URI`` définit la destination publique après déconnexion. Si vide, Studio utilise sa propre racine avec le préfixe et HTTPS.
+- ``OIDC_END_SESSION_ENDPOINT`` remplace l'endpoint de déconnexion du fournisseur. Si vide, mviewerstudio utilise ``end_session_endpoint`` dans la découverte OIDC, normalement ``<issuer>/protocol/openid-connect/logout`` avec Keycloak.
+- ``OIDC_POST_LOGOUT_REDIRECT_URI`` définit la destination publique après déconnexion. Si vide, mviewerstudio utilise sa propre racine avec le préfixe et HTTPS.
 
 Pour revenir à mviewer dans l'environnement ARNIA, configurez ``OIDC_POST_LOGOUT_REDIRECT_URI=https://keycloak.qualif-data.arnia-bfc.fr/mviewer/`` et ajoutez exactement cette URL, barre finale comprise, aux **Valid Post Logout Redirect URIs** du client Keycloak.
 
-Studio transmet ``id_token_hint`` lorsqu'un jeton d'identité est disponible. Si aucun endpoint de déconnexion n'est configuré ou découvert, Studio efface uniquement sa session locale et revient à sa racine ; la session Keycloak reste active.
+mviewerstudio transmet ``id_token_hint`` lorsqu'un jeton d'identité est disponible. Si aucun endpoint de déconnexion n'est configuré ou découvert, mviewerstudio efface uniquement sa session locale et revient à sa racine ; la session Keycloak reste active.
 
 Vérifier la configuration
 ********************************
 
-- Ouvrez Studio sans session : le navigateur doit passer par Keycloak puis revenir au callback public.
+- Ouvrez mviewerstudio sans session : le navigateur doit passer par Keycloak puis revenir au callback public.
 - Vérifiez que ``/mviewerstudio/api/user`` renvoie l'utilisateur attendu avec ``auth_mode`` égal à ``authlib``.
 - Si une liste de groupes est configurée, vérifiez l'accès avec un compte autorisé et un compte sans groupe autorisé ; ce dernier doit recevoir un refus ``403``.
 - Déconnectez-vous : vérifiez le passage par l'endpoint Keycloak puis le retour à l'URL configurée.
