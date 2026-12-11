@@ -36,6 +36,10 @@ def setup_logging(app: Flask) -> None:
 def load_config(app: Flask) -> None:
     app.config.from_object(Config)
     app.config.from_envvar("CONFIG_FILE", silent=True)
+    if not (app.config.get("SECRET_KEY") or "").strip():
+        raise ValueError(
+            "SECRET_KEY must not be empty. Set it in the environment or CONFIG_FILE."
+        )
 
 
 def load_error_handlers(app: Flask) -> None:

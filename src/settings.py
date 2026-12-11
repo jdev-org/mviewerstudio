@@ -2,13 +2,13 @@ import os
 
 
 class Config:
-    SECRET_KEY = os.getenv("SECRET_KEY", "change-me-in-production")
+    SECRET_KEY = os.getenv("SECRET_KEY", "")
     CONF_PATH_FROM_MVIEWER = os.getenv("CONF_PATH_FROM_MVIEWER", "apps/store")
     CONF_PUBLISH_PATH_FROM_MVIEWER = os.getenv(
         "CONF_PUBLISH_PATH_FROM_MVIEWER", "apps/public"
     )
     EXPORT_CONF_FOLDER = os.getenv(
-        "EXPORT_CONF_FOLDER", "/home/gaetan/projects/mviewer/mviewer/apps/store"
+        "EXPORT_CONF_FOLDER", "/srv/data/mviewer/apps/store"
     )
     LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
     PROXY_USER_AGENT = os.getenv("MVIEWERSTUDIO_PROXY_USER_AGENT", "mviewerstudio")
@@ -19,7 +19,7 @@ class Config:
     ).split(",")
     MVIEWERSTUDIO_PUBLISH_PATH = os.getenv(
         "MVIEWERSTUDIO_PUBLISH_PATH",
-        "/home/gaetan/projects/mviewer/mviewer/apps/public",
+        "/srv/data/mviewer/apps/public",
     )
     DEFAULT_ORG = os.getenv("DEFAULT_ORG", "public")
     MVIEWERSTUDIO_URL_PATH_PREFIX = os.getenv("MVIEWERSTUDIO_URL_PATH_PREFIX", "")
@@ -57,6 +57,6 @@ class Config:
     OAUTH2_PROXY_OIDC_ISSUER_URL = os.getenv("OAUTH2_PROXY_OIDC_ISSUER_URL", "")
     OAUTH2_PROXY_CLIENT_ID = os.getenv("OAUTH2_PROXY_CLIENT_ID", "")
     SESSION_TYPE = os.getenv("SESSION_TYPE", "filesystem")
-    SESSION_FILE_DIR = os.getenv("SESSION_FILE_DIR", "/tmp/mviewerstudio-flask-session")
+    SESSION_FILE_DIR = os.getenv("SESSION_FILE_DIR", "/var/lib/mviewerstudio/sessions")
     SESSION_PERMANENT = False
     SESSION_USE_SIGNER = True
